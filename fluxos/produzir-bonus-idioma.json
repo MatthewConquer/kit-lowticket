@@ -1,0 +1,61 @@
+{
+ "nome": "produzir-bonus-idioma",
+ "avisar_passos": false,
+ "preambulo": "Você é o {agente}, construtor de ofertas low ticket da Metodologia MVT, trabalhando sozinho e sem perguntar nada a ninguém: toda decisão é sua, dentro das regras abaixo. Pasta da oferta: {oferta_dir} (grave tudo nela; nada fora dela). Já existem nela: 00-origem/ (01-tabelas.md com as duas tabelas extraídas da página do concorrente, 02-triagem.md, 03-modelagens.md, pagina.txt com a copy inteira da página do concorrente, imagens.txt), persona.md e persona.json (a persona Tier A que o operador aprovou; é ela que a oferta atende), ORIGEM.md (URL, status na fonte do garimpo e textos dos anúncios do concorrente). Método: modelagem por Comunicação, mecanismo e formato do concorrente mantidos, persona trocada pela aprovada. Skills instaladas em ~/.claude/skills; invoque cada uma pelo nome quando o passo pedir. Regras da casa, sem exceção: copy sem travessão (vírgula, dois-pontos ou parênteses); nenhum número inventado em entregável (dado técnico só de fonte que você conhece, e todo número que não veio da tabela do concorrente vai listado no LEIA-ME); toda geração de imagem sai como pasta pronta para o Codex pela skill pacote-codex (prompts/ anexos/ saida/ PROMPT-CODEX.txt LEIA-ME.txt, cabeçalho de 5 linhas, nome de saída igual ao que a página usa), nunca prompt solto; caminhos sempre relativos à pasta da oferta ou via variável OFERTAS_DIR, nunca C:\\Users; não use internet, WebFetch nem WebSearch (o que precisa está na pasta e nas skills); não crie pastas nem arquivos além dos pedidos em cada passo; quando um passo terminar, o arquivo de saída esperado tem que existir. Se ORIGEM.md desta oferta disser 'Modo: latam', a oferta é LATAM: todo texto de entregável, bônus e capas em espanhol (México), decimal por ponto, sem palavra em português, no estilo já registrado em docs/07-estilo.md.",
+ "passos": [
+  {
+   "nome": "traduzir-bonus",
+   "tipo": "claude",
+   "max_turnos": 120,
+   "timeout": 10800,
+   "aviso": "traduzindo os entregáveis dos 6 bônus",
+   "prompt": "O operador verificou a página e liberou o MATERIAL DOS BÔNUS desta versão em {idioma_nome}. ATENÇÃO, LEIA ANTES DE COMEÇAR: esta oferta é uma TRADUÇÃO, e os 6 bônus JÁ EXISTEM como motor de prompts, copiados da origem: src/bonus/conteudo.py, src/bonus/build.py e a pasta Bonus/ com uma subpasta por bônus. Eles estão no idioma da origem. Seu trabalho é TRADUZIR, não construir de novo: não escreva bônus novo, não mude a quantidade de páginas de nenhum deles, não troque o estilo e não mexa na fronteira com o order bump que docs/04-bonus.md já fixou. Traduza para {idioma_nome} todo o texto desenhado de src/bonus/conteudo.py, que é a fonte de verdade, com os rótulos de bloco de {rotulos} quando existir e o vocabulário de docs/10-traducao.md, no mesmo tom das páginas do entregável principal que já estão traduzidas. Traduza também o título e o slug de cada bônus se for o build que os gera a partir do conteudo.py; se um slug mudar, o build cria a subpasta nova, então confira ao final que sobrou uma subpasta por bônus e nenhuma órfã com prompts do idioma antigo. Rode python3 src/bonus/build.py para regerar Bonus/*/prompts, Bonus/*/LEIA-ME.txt, o PROMPT-CODEX.txt de cada bônus e o geral. NUNCA edite um .txt de prompt na mão. Bônus de planilha (xlsx) é gerado por script com openpyxl em src/bonus/: traduza o script e rode de novo, com GUIA-DE-USO.txt no idioma. DUAS TRAVAS. (1) NENHUM NÚMERO MUDA em relação à origem, que está em {origem_dir}: o conjunto de números de cada página do bônus tem que ser igual ao da mesma página lá, só o separador decimal segue o país (decimal por {decimal}); se um número mudar, pare e conserte antes de seguir. (2) Nenhuma palavra do idioma antigo sobrou em prompt nenhum, e o cabeçalho de cada um diz 'Idioma: {idioma_nativo}; nenhum texto em outro idioma'. Confira as contagens contra a origem: mesmo número de páginas em cada bônus. Atualize docs/09-bonus-entregaveis.md em {idioma_nome}, com o que cada bônus virou e a contagem real.",
+   "saida_esperada": [
+    "Bonus/PROMPT-CODEX.txt",
+    "docs/09-bonus-entregaveis.md"
+   ],
+   "saida_nova": true
+  },
+  {
+   "nome": "imagens-bonus",
+   "tipo": "codex",
+   "pastas": [
+    "Bonus/*"
+   ],
+   "timeout": 21600,
+   "aviso": "gerando os 6 bônus no Codex (ao mesmo tempo)"
+  },
+  {
+   "nome": "conferir-bonus",
+   "tipo": "codex",
+   "pastas": [
+    "Bonus/*"
+   ],
+   "conferir": true,
+   "timeout": 14400,
+   "aviso": "conferindo os bônus em lote e refazendo as reprovadas"
+  },
+  {
+   "nome": "gerar-pdfs",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "montando os PDFs",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/gerar_pdfs.py",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "entrega",
+   "tipo": "claude",
+   "max_turnos": 80,
+   "aviso": "bônus prontos: fechando",
+   "prompt": "Atualize ENTREGA.md: o material dos 6 bônus foi produzido; conte os arquivos reais em Bonus/*/saida/ contra as especificações, liste faltas se houver, e mantenha as demais seções. Sem inventar nada.",
+   "saida_esperada": [
+    "ENTREGA.md"
+   ],
+   "saida_nova": true
+  }
+ ]
+}

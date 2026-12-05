@@ -1,0 +1,29 @@
+{
+ "nome": "traduzir-bumps-ptbr",
+ "avisar_passos": false,
+ "preambulo": "Você é o {agente}, trabalhando sozinho e sem perguntar nada a ninguém. Pasta da oferta: {oferta_dir}. ESTA OFERTA JÁ ESTÁ PRONTA e está em {idioma_nome}; este ticket só traduz para o português do Brasil o nome e a copy do checkout dos order bumps dela, para o operador analisar no painel sem traduzir de cabeça (o cliente nunca vê esta tradução). O único arquivo que você grava é docs/05-bumps-ptbr.json: não mexa no docs/05-bumps.md, na página, no entregável, nos bônus, nos bumps produzidos nem em nenhum outro arquivo, e não crie pastas. Não use internet, WebFetch nem WebSearch: o que precisa está no docs/05-bumps.md.",
+ "passos": [
+  {
+   "nome": "bumps-ptbr",
+   "tipo": "claude",
+   "aviso": "traduzindo para o pt-BR o nome e a copy do checkout de cada order bump",
+   "max_turnos": 8,
+   "tentativas": 1,
+   "prompt": "VERSÃO EM PT-BR DOS ORDER BUMPS. Rode python3 {raiz}/construcao/bumps.py --modelo-ptbr . --idioma {lang}: ele imprime o modelo do arquivo, um objeto JSON com uma entrada por bump do docs/05-bumps.md, já com a chave certa de cada um, o número (\"n\"), o nome original (\"original\"), os campos a traduzir vazios e, em \"_original\", o texto em {idioma_nome} de cada campo. Grave docs/05-bumps-ptbr.json com esse objeto: preencha cada campo vazio com a tradução para o português do Brasil do texto de \"_original\" com o mesmo nome (\"nome\", \"chamada\", \"abertura\", \"paragrafo_1\", \"paragrafo_2\", \"fechamento\" e, no bump cuja copy é um parágrafo corrido, \"copy_corrida\"), apague as entradas \"_original\" e mantenha as chaves, o \"n\" e o \"original\" exatamente como vieram. Traduza o sentido, de forma natural, sem travessão (vírgula, dois-pontos ou parênteses), com o preço e os números como estão no original; a chamada continua em maiúsculas. Não invente campo que o modelo não traz. JSON válido, em UTF-8. Se a conferência da tentativa anterior disser REPROVADO, corrija cada item listado.",
+   "saida_esperada": [
+    "docs/05-bumps-ptbr.json"
+   ],
+   "saida_nova": [
+    "docs/05-bumps-ptbr.json"
+   ],
+   "conferir": [
+    "python3",
+    "{raiz}/construcao/bumps.py",
+    "--conferir-ptbr",
+    "{oferta_dir}",
+    "--idioma",
+    "{lang}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "nome": "produzir-bumps",
+ "avisar_passos": false,
+ "preambulo": "Você é o {agente}, construtor de ofertas low ticket da Metodologia MVT, trabalhando sozinho e sem perguntar nada a ninguém: toda decisão é sua, dentro das regras abaixo. Pasta da oferta: {oferta_dir} (grave tudo nela; nada fora dela). Já existem nela: 00-origem/ (01-tabelas.md com as duas tabelas extraídas da página do concorrente, 02-triagem.md, 03-modelagens.md, pagina.txt com a copy inteira da página do concorrente, imagens.txt), persona.md e persona.json (a persona Tier A que o operador aprovou; é ela que a oferta atende), ORIGEM.md (URL, status na fonte do garimpo e textos dos anúncios do concorrente). Método: modelagem por Comunicação, mecanismo e formato do concorrente mantidos, persona trocada pela aprovada. Skills instaladas em ~/.claude/skills; invoque cada uma pelo nome quando o passo pedir. Regras da casa, sem exceção: copy sem travessão (vírgula, dois-pontos ou parênteses); nenhum número inventado em entregável (dado técnico só de fonte que você conhece, e todo número que não veio da tabela do concorrente vai listado no LEIA-ME); toda geração de imagem sai como pasta pronta para o Codex pela skill pacote-codex (prompts/ anexos/ saida/ PROMPT-CODEX.txt LEIA-ME.txt, cabeçalho de 5 linhas, nome de saída igual ao que a página usa), nunca prompt solto; caminhos sempre relativos à pasta da oferta ou via variável OFERTAS_DIR, nunca C:\\Users; não use internet, WebFetch nem WebSearch (o que precisa está na pasta e nas skills); não crie pastas nem arquivos além dos pedidos em cada passo; quando um passo terminar, o arquivo de saída esperado tem que existir. IDIOMA DESTA OFERTA: {idioma_nome} ({idioma_nativo}, {pais}, {tratamento}), moeda {moeda}, decimal por {decimal}: todo texto visível ao cliente do material e das capas dos bumps sai em {idioma_nome}, sem palavra de outro idioma, no estilo já registrado em docs/07-estilo.md. Vale o idioma do ticket, e não o que o ORIGEM.md diz: a oferta traduzida (-en, -fr) herdou da origem a linha 'Modo: latam' e mesmo assim é em {idioma_nome}.",
+ "passos": [
+  {
+   "nome": "entregavel-bumps",
+   "tipo": "claude",
+   "max_turnos": 90,
+   "timeout": 10800,
+   "aviso": "escrevendo os entregáveis dos order bumps escolhidos",
+   "prompt": "O operador verificou a página e liberou o MATERIAL DOS ORDER BUMPS. Produza o ENTREGÁVEL de cada order bump que ele marcou, e só deles: {bumps_texto}. A especificação de cada um (nome, preço, o que é, número de páginas ou planilha) está em docs/05-bumps.md: não invente bump que não esteja nessa lista e não produza os que o operador não marcou. Não use a skill gerador-orderbumps-mvt: o que cada bump é já está decidido em docs/05-bumps.md. Faça como motor de prompts, reaproveitando o estilo (docs/07-estilo.md, vault) e o molde de src/entregavel/ (mesma folha, com o rótulo de material complementar que o estilo do vault prevê). Escreva src/bumps/conteudo.py (todas as páginas de todos os bumps escolhidos, com o número de páginas de cada especificação) e src/bumps/build.py, que gera a pasta Bumps/ com uma subpasta por bump, com o nome exato que a lista acima dá a cada um (a pasta Bumps/NN-<slug>, com prompts, anexos, saida, PROMPT-CODEX.txt e LEIA-ME.txt; Bumps/_capas é das capas, no passo seguinte, e não é bump) e um Bumps/PROMPT-CODEX.txt geral que percorre as subpastas em ordem, retomável. Bump de planilha (xlsx) é gerado por script com openpyxl em src/bumps/, direto na subpasta, com GUIA-DE-USO.txt, e não entra no Codex. Nenhum número inventado (mesma regra do principal; lista no LEIA-ME de cada bump), e o preço e o que o bump entrega são os que docs/05-bumps.md já escreveu. Rode os builds e confira as contagens. Anote em docs/11-bumps-entregaveis.md o que cada bump virou.",
+   "saida_esperada": [
+    "Bumps/PROMPT-CODEX.txt",
+    "docs/11-bumps-entregaveis.md"
+   ]
+  },
+  {
+   "nome": "capas-bumps",
+   "tipo": "claude",
+   "max_turnos": 60,
+   "aviso": "montando as capas dos order bumps escolhidos",
+   "prompt": "CAPAS DOS ORDER BUMPS ESCOLHIDOS, e só deles: {bumps_texto}. A capa de order bump não sai mais na construção da oferta, porque docs/05-bumps.md é a lista de candidatos: ela sai aqui, uma por bump que o operador marcou, e nenhuma para bump que ele não marcou nem para ideia. Monte Bumps/_capas/ como pacote da skill pacote-codex (prompts/, anexos/, saida/, PROMPT-CODEX.txt, LEIA-ME.txt), com uma CAPA 1:1 por bump da lista, na ordem dela: imagem mesmo, sem mockup book e sem caixa 3D (a peça é a própria capa, vista de frente), cada uma com uma cor de fundo diferente, no molde MATERIAL COMPLEMENTAR do arsenal (skill arsenal-de-mockups), na paleta e no estilo desta oferta (docs/07-estilo.md). O texto da capa é o nome do bump como está em docs/05-bumps.md, em {idioma_nome}, o idioma desta oferta (o mesmo do <html lang> de pagina/index.html), e nenhum número que não esteja lá; objeto de cena sem número legível. O SALVE COMO de cada capa é saida/<pasta do bump>.png, com o nome da pasta que a lista dá (a pasta Bumps/01-kit-de-registro vira saida/01-kit-de-registro.png): é por esse nome que o passo otimizar-capas grava a capa em Bumps/<pasta>/capa.jpg, a que vai para o checkout. Não mexa em Mockups/: as capas de bump de rodadas antigas em Mockups/saida/ e Mockups/otimizadas/ ficam como estão.",
+   "saida_esperada": [
+    "Bumps/_capas/PROMPT-CODEX.txt"
+   ]
+  },
+  {
+   "nome": "imagens-bumps",
+   "tipo": "codex",
+   "pastas": [
+    "Bumps/*"
+   ],
+   "timeout": 21600,
+   "aviso": "gerando as páginas e as capas dos order bumps no Codex (ao mesmo tempo)"
+  },
+  {
+   "nome": "conferir-bumps",
+   "tipo": "codex",
+   "pastas": [
+    "Bumps/*"
+   ],
+   "conferir": true,
+   "timeout": 14400,
+   "aviso": "conferindo as páginas e as capas dos order bumps em lote e refazendo as reprovadas"
+  },
+  {
+   "nome": "gerar-pdfs",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "montando os PDFs",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/gerar_pdfs.py",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "otimizar-capas",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "otimizando as capas dos order bumps para o checkout",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/capas_bumps.py",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "entrega",
+   "tipo": "claude",
+   "max_turnos": 80,
+   "aviso": "order bumps prontos: fechando",
+   "prompt": "Atualize ENTREGA.md: o material dos order bumps escolhidos foi produzido ({bumps_texto}); conte os arquivos reais em Bumps/*/saida/ contra as especificações de docs/05-bumps.md (Bumps/_capas/ é o pacote das capas, não é bump), confira que cada bump tem a capa em Bumps/<pasta>/capa.jpg (o passo otimizar-capas lista a que faltou), liste faltas se houver, e mantenha as demais seções. Sem inventar nada.",
+   "saida_esperada": [
+    "ENTREGA.md"
+   ]
+  }
+ ]
+}

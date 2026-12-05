@@ -1,0 +1,17 @@
+agentes.env
+logs/
+fila/*
+!fila/_exemplo.json
+__pycache__/
+*.pyc
+painel/dados/
+garimpo/estado/
+.superpowers/
+coletor/node_modules/
+coletor/saida/
+
+# As pastas de CONTEUDO das skills nascem vazias e enchem com o que voce baixar do site do arsenal
+# ou ingerir. Elas NAO sao do kit: ficam fora do git para o `git pull` do motor nao entrar em
+# conflito com o que voce baixou, e para o seu `git status` nao viver sujo.
+skills/*/templates/
+skills/*/estilos/

@@ -1,0 +1,12 @@
+# Todo dia 03:30 UTC (00:30 em Brasília). O horário é livre: a coleta é do próprio garimpo
+# (ele roda o coletor da Biblioteca de Anúncios na hora em que dispara), e não espera publicação
+# de ninguém. Mude para a hora que te servir.
+[Unit]
+Description=Dispara o garimpo diário
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

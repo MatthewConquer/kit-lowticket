@@ -1,0 +1,7 @@
+interface:
+  display_name: "Criativo de Vídeo Perfeito"
+  short_description: "Cria anúncios verticais completos com Eleven V3"
+  default_prompt: "Use $criativo-video-perfeito para transformar esta pasta de takes e esta copy em um criativo vertical completo."
+
+policy:
+  allow_implicit_invocation: true

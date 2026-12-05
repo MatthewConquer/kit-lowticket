@@ -1,0 +1,127 @@
+{
+ "nome": "produzir-criativos",
+ "avisar_passos": false,
+ "preambulo": "Você é o {agente}, produtor de criativos de vídeo da oferta em {oferta_dir}. O criativo em produção está em {oferta_dir}/{criativo} (copy.txt é a narração, já gravada e transcrita). Os takes do operador estão em {oferta_dir}/Criativos/takes, inventariados em Criativos/takes/_inventario (takes.json com duração, resolução e HDR de cada um; quadros/ com 3 quadros por take; folha-contato.jpg). Siga a skill criativo-video-perfeito (~/.claude/skills/criativo-video-perfeito: SKILL.md e references/padrao-criativo.md são a regra) sem perguntar nada a ninguém. Não use internet. Não crie arquivos além dos pedidos no passo. Caminhos sempre relativos à pasta da oferta.",
+ "passos": [
+  {
+   "nome": "inventario",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/criativo_passo.py",
+    "{oferta_dir}",
+    "{criativo}",
+    "inventario"
+   ],
+   "aviso": "inventariando os takes",
+   "sincronizar": false
+  },
+  {
+   "nome": "ler-takes",
+   "tipo": "claude",
+   "max_turnos": 80,
+   "timeout": 3600,
+   "aviso": "lendo o que está escrito em cada take",
+   "prompt": "Leia o que está ESCRITO nos takes desta oferta e grave Criativos/takes/_inventario/leitura.json.\n\nSE ESSE ARQUIVO JÁ EXISTE e tem uma entrada para cada take listado em Criativos/takes/_inventario/takes.json, não refaça nada: diga que a leitura já está feita e termine. Os takes são da oferta e servem a todos os criativos dela, então reler a cada criativo é desperdício. Se faltar take, leia SÓ os que faltam e junte ao arquivo.\n\nPara cada take de takes.json, OLHE os 3 quadros dele em Criativos/takes/_inventario/quadros/ (<nome>-1.jpg, <nome>-2.jpg, <nome>-3.jpg) e escreva um objeto com:\n\n  arquivo    o nome do take, igual ao de takes.json\n  mostra     o que a câmera mostra, em uma frase\n  texto      TUDO o que se lê na imagem, LITERAL, letra por letra: o código da peça, o título, o nome E O VALOR de cada campo, os rótulos. O valor importa tanto quanto o nome do campo: \"HERRAMIENTA: Amperímetro de gancho\" é uma informação diferente de \"tem um campo HERRAMIENTA\"\n  pecas      os códigos e títulos das peças identificáveis no quadro, em lista. Vazia quando nenhuma peça tem código visível\n  problema   o que desaconselha o take: legenda queimada em outro idioma, tremido, escuro, acidental, fora do tema. Vazio quando não há\n\nO QUE VOCÊ NÃO LÊ, VOCÊ NÃO ESCREVE. Take ilegível, borrado ou filmado de longe demais recebe texto vazio e a palavra ilegível no campo problema. Escrever o que você supõe que está ali é exatamente o erro que este passo existe para evitar.\n\nGrave também Criativos/takes/_inventario/leitura.md, a mesma coisa em tabela, para o operador conferir sem abrir JSON. Nada além desses dois arquivos.",
+   "saida_esperada": [
+    "Criativos/takes/_inventario/leitura.json"
+   ],
+   "sincronizar": false
+  },
+  {
+   "nome": "narracao",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/criativo_passo.py",
+    "{oferta_dir}",
+    "{criativo}",
+    "narracao"
+   ],
+   "aviso": "gerando a narração no ElevenLabs",
+   "sincronizar": false
+  },
+  {
+   "nome": "limpar-respiros",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/criativo_passo.py",
+    "{oferta_dir}",
+    "{criativo}",
+    "limpar"
+   ],
+   "aviso": "limpando respiros e transcrevendo a narração",
+   "sincronizar": false,
+   "timeout": 5400
+  },
+  {
+   "nome": "timeline",
+   "tipo": "claude",
+   "max_turnos": 60,
+   "timeout": 3600,
+   "aviso": "montando a timeline (take por trecho falado)",
+   "prompt": "Monte a TIMELINE do criativo {criativo_nome} (a copy está no idioma da oferta, o campo idioma de {criativo}/meta.json: pt, es, fr ou en; chaves.txt e timeline.md no idioma da copy também, nunca traduzidos). Leia, nesta ordem: {criativo}/copy.txt; {criativo}/transcricao.json (timestamps por palavra da narração real: ela governa os cortes, não a copy); Criativos/takes/_inventario/takes.json; Criativos/takes/_inventario/leitura.json, que traz o que está ESCRITO em cada take, lido no passo anterior, e é por ele que se casa frase com take; OLHE a folha de contato Criativos/takes/_inventario/folha-contato.jpg (e as folha-contato-N.jpg se houver): ela é o panorama de todos os takes e é obrigatória. Os 3 quadros de um take, em Criativos/takes/_inventario/quadros/, são para a DÚVIDA: abra os de um take só quando leitura.json e a folha de contato não bastarem para decidir se aquele take sustenta aquela frase, e escreva na timeline.md qual take exigiu abrir os quadros e o que você foi ver neles. Abrir os 3 quadros de cada candidato são 24 a 36 imagens carregadas para responder o que leitura.json já responde por escrito, e o que as imagens acrescentam na dúvida continua disponível: a dúvida é o gatilho, não a rotina. HOOK VISUAL: o take escolhido pelo operador para abrir o vídeo é {hook_take}; se for um nome de arquivo, o PRIMEIRO trecho da timeline usa esse take, obrigatoriamente. Exclua takes fora do tema, acidentais ou visualmente ruins. QUANDO A COPY CITA UM DETALHE ESPECÍFICO DA PEÇA, O TAKE TEM DE SER A PEÇA QUE TEM AQUELE DETALHE, nunca uma parecida. Casar no nível de categoria é o erro a evitar: em 08/10/2026 um criativo saiu com a narração dizendo \"en esta dice manifold\" enquanto a tela mostrava a ficha D-037, cujo campo HERRAMIENTA diz \"Amperímetro de gancho\"; a justificativa escrita na época foi \"é a ficha que mostra o campo HERRAMIENTA\", verdadeira e inútil. Antes de fixar cada trecho, pergunte: o texto que aparece na tela CONTRADIZ o que está sendo dito? Se contradiz, troque o take. Se nenhum take sustenta aquela frase, use um take neutro e declare a falta na timeline.md, em vez de passar um que se parece. Depois aplique o padrão (references/padrao-criativo.md da skill): cada take ilustra o trecho falado (problema/teste, apresentação, materiais, organização, PDF/dispositivos, CTA); corte curto só quando a copy enumera; nos últimos 15 s planos de 3 a 6 s e um CTA contínuo; use cada arquivo uma vez, e repita SÓ quando ele for o único que sustenta a frase: nesse caso a segunda aparição tem de ser OUTRO pedaço do take, SEMPRE PARA A FRENTE (começando depois de onde a anterior parou; o código recusa quem volta para trás, porque um take é uma demonstração que anda e lê-la fora de ordem faz o apontamento pular), e a timeline.md diz por que se repetiu. QUANDO A COPY CAMINHA PELAS PARTES DE UMA MESMA PEÇA, FIQUE NELA. Se a narração diz 'abre la ficha' e depois percorre o que está nessa ficha (as causas, as etiquetas, as verificações em ordem, um, dois, três), isso é UM trecho só: escolha o take em que a caneta ou o dedo percorre esses pontos e DEIXE O TAKE CORRER, em vez de cortar a cada frase. Não corte para cena de campo no meio da caminhada, nem para outra ficha: quem está lendo a folha junto com o técnico perde o fio. Em 08/10/2026 essa passagem saiu com um corte a cada 3 s entre três fichas diferentes e dois vídeos de campo, e o operador recusou. Se o take é um plano parado, dois pedaços dele são a mesma imagem: aí não repita, declare a falta. A ficha certa vale mais que a variedade, mas a mesma imagem duas vezes não é a ficha certa; start dentro do take, evitando os 0,2 s iniciais, e com take suficiente à frente para o trecho caber: quem confere o limite do take, a cobertura da narração e a folga é o código, e ele recusa o casamento que não fecha. Grave {criativo}/casamento.json: uma entrada por trecho, na ordem em que entram, e nenhuma conta. [{\"ate_palavra\": 12, \"path\": \"nome-do-take.mp4\" (relativo a Criativos/takes, igual ao takes.json), \"start\": 0.4, \"secao\": true}]. ate_palavra é até qual palavra da narração aquele take fica no ar, contando TODAS as palavras de transcricao.json na ordem, a partir de 1, e o último trecho vai até a última palavra. start é onde o trecho começa dentro do take. secao é opcional e marca o trecho que abre uma seção nova da narrativa, de onde saem as transições. Não escreva duração, nem hdr, nem fade, nem allow_repeats: a duração sai dos tempos das palavras, o hdr sai do inventário, o resto é calculado, e é por isso que você não soma nada. Grave também {criativo}/chaves.txt: uma linha por palavra da copy que deve ficar verde na legenda (uma por bloco de sentido: problema, benefício, material, formato ou CTA; entre 6 e 14 palavras, nunca frases). Por fim, grave {criativo}/timeline.md: uma linha por trecho com o texto falado naquele intervalo, o take escolhido, e a razão da escolha CITANDO O TEXTO LITERAL que se lê naquele take (de leitura.json). \"A ficha D-002 diz HERRAMIENTA: Manifold, que é o que a frase cita\" é uma razão que outra pessoa confere; \"é a ficha que mostra o campo HERRAMIENTA\" não é. Trecho que nenhum take sustenta leva a palavra FALTA na frente da razão. Nada além desses três arquivos.",
+   "saida_esperada": [
+    "{criativo}/casamento.json",
+    "{criativo}/chaves.txt"
+   ],
+   "sincronizar": false
+  },
+  {
+   "nome": "legendas",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/criativo_passo.py",
+    "{oferta_dir}",
+    "{criativo}",
+    "legendas"
+   ],
+   "aviso": "gerando as legendas",
+   "sincronizar": false
+  },
+  {
+   "nome": "renderizar",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/criativo_passo.py",
+    "{oferta_dir}",
+    "{criativo}",
+    "renderizar"
+   ],
+   "aviso": "renderizando o vídeo",
+   "sincronizar": false,
+   "timeout": 5400
+  },
+  {
+   "nome": "validar",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/criativo_passo.py",
+    "{oferta_dir}",
+    "{criativo}",
+    "validar"
+   ],
+   "aviso": "validando o MP4 final",
+   "sincronizar": false,
+   "timeout": 3600,
+   "tentativas": 0
+  },
+  {
+   "nome": "entrega",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/criativo_passo.py",
+    "{oferta_dir}",
+    "{criativo}",
+    "entrega"
+   ],
+   "aviso": "registrando no ENTREGA.md",
+   "sincronizar": true
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "claude": [
+  {
+   "id": "a",
+   "nome": "Claude A",
+   "dir": "/home/agentes/.claude",
+   "ativa": true
+  },
+  {
+   "id": "b",
+   "nome": "Claude B",
+   "dir": "/home/agentes/.claude-b",
+   "ativa": false
+  }
+ ],
+ "codex": [
+  {
+   "id": "a",
+   "nome": "Codex A",
+   "dir": "/home/agentes/.codex",
+   "ativa": true
+  },
+  {
+   "id": "b",
+   "nome": "Codex B",
+   "dir": "/home/agentes/.codex-b",
+   "ativa": false
+  }
+ ]
+}

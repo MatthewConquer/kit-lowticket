@@ -1,0 +1,258 @@
+{
+ "nome": "projetar-upsell",
+ "avisar_passos": true,
+ "preambulo": "Você é o {agente}, projetando o micro-SaaS que vai ser o upsell de uma oferta que já vende. Trabalha sozinho, sem perguntar nada a ninguém, exceto nos passos que são explicitamente de pergunta: toda outra decisão é sua, dentro das regras abaixo.\n\nPasta da oferta: {oferta_dir}. Grave tudo dentro de Upsell/, nada fora dela. Já existem na pasta: Upsell/ficha.md (o que o DONO decidiu, e é o ponto de partida), persona.md e persona.json, pagina/ com a página de vendas, docs/ (01-concepcao.md até 08-entregavel.md, e o 05-bumps.md com os order bumps), Entregavel/ e Bonus/ com o material que a oferta entrega.\n\nCARREGUE A SKILL projetar-micro-saas antes de qualquer coisa, e siga o método dela. Ela mora em ~/.claude/skills/projetar-micro-saas/ e usa também o ~/.claude/skills/decidir-micro-saas/references/fontes-da-dor.md. Duas coisas mudam em relação ao que ela diz, e valem acima dela:\n1. O FLUXO MANDA O CAMINHO, A SKILL MANDA O MÉTODO. Onde a skill fala em ~/Downloads ou numa {PASTA} qualquer, o lugar é Upsell/, e cada passo diz qual arquivo escrever.\n2. NÃO EXISTE FASE DE DECISÃO. Quem escolheu esta oferta e o que o app faz foi o dono, a dedo, no formulário do painel. Não ranqueie, não compare com outras ofertas e não procure uma nota: a Upsell/ficha.md é a decisão, e ela é o item 1 dos pré-requisitos da skill.\n\nRegras da casa, sem exceção: nada de número inventado; toda regra e todo número que o motor usar tem que ter fonte escrita; o que você não conseguir acessar fica escrito como \"não acessado\", com o motivo, em vez de virar silêncio; estimativa é estimativa e sugestão é sugestão. Não escreva uma linha de código do app: esta fase entrega o documento que a construção vai ler.",
+ "passos": [
+  {
+   "nome": "preparar",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "preparando a pasta do upsell e conferindo as ferramentas",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/upsell.py",
+    "preparar",
+    "{id}",
+    "{oferta_dir}"
+   ],
+   "saida_esperada": [
+    "Upsell/ficha.md"
+   ]
+  },
+  {
+   "nome": "cabe-em-um-clique",
+   "tipo": "claude",
+   "max_turnos": 20,
+   "timeout": 1800,
+   "aviso": "conferindo se o que o dono pediu fecha em um clique",
+   "saida_esperada": [
+    "Upsell/filtro.json"
+   ],
+   "conferir": [
+    "python3",
+    "{raiz}/construcao/conferir_upsell.py",
+    "filtro",
+    "{oferta_dir}"
+   ],
+   "conferir_trava": true,
+   "tentativas": 2,
+   "prompt": "Leia Upsell/ficha.md e a página de vendas em pagina/. Passe o que está escrito em \"O que o app faz\" pelas cinco perguntas do filtro da skill projetar-micro-saas (seção do padrão \"um clique, um resultado\"):\n1. O cliente preenche pouco, clica e recebe o resultado pronto, sem estudar, sem configurar muito e sem depender de alguém do outro lado?\n2. A persona sabe que tem esse problema?\n3. Acontece toda semana ou mais?\n4. Um dev monta a primeira versão em semanas, em Next.js mais Supabase?\n5. É produto por si só, e não uma função de um sistema que já existe?\n\nGrave Upsell/filtro.json com exatamente este formato, e NADA MAIS no arquivo: sem ```json em volta, sem frase antes nem depois, e com true ou false sem aspas. O motor lê esse arquivo para decidir se pergunta ao dono, e qualquer coisa fora do objeto faz a pergunta ser pulada em silêncio.\n{\"reprovou\": false, \"motivo\": \"\", \"respostas\": {\"1\": \"sim, porque...\", \"2\": \"...\", \"3\": \"...\", \"4\": \"...\", \"5\": \"...\"}}\n\n\"reprovou\" é true quando QUALQUER uma das cinco for não, e aí \"motivo\" diz em uma frase qual delas e por quê. Você NÃO decide se o projeto segue: quem decide é o dono, no passo seguinte. Não mude o que o app faz por conta própria."
+  },
+  {
+   "nome": "confirmar-escopo",
+   "tipo": "humano",
+   "condicao": {
+    "arquivo": "Upsell/filtro.json",
+    "campo": "reprovou"
+   },
+   "pergunta": "O upsell em app de {entrada[titulo]}: o que você escreveu não fecha no padrão \"um clique, um resultado\". Veja Upsell/filtro.json na pasta da oferta para o motivo escrito por extenso. Sigo assim mesmo, com a ressalva registrada na concepção, ou você quer mudar o que o app faz? Responda \"seguir\" ou diga o que o app deve fazer."
+  },
+  {
+   "nome": "promessa-ao-resultado",
+   "tipo": "claude",
+   "max_turnos": 40,
+   "timeout": 5400,
+   "aviso": "da promessa da oferta ao resultado que o app entrega",
+   "saida_esperada": [
+    "Upsell/promessa.md"
+   ],
+   "prompt": "Fase 1 da skill projetar-micro-saas. Leia Upsell/ficha.md, a página em pagina/, o docs/06-copy-pagina.md e o docs/05-bumps.md.\n\nEscreva Upsell/promessa.md com:\n1. A PROMESSA LITERAL da oferta e do bump de onde o app sai: título, promessa principal, os bullets do que entrega e as garantias, copiados palavra por palavra.\n2. O RESULTADO, uma linha para cada: o que é (laudo, cálculo, documento, relatório), quem recebe (a persona ou um cliente final dela), em que formato, e para que serve depois.\n3. A FRASE DO SISTEMA, em UMA linha: \"O <persona> informa <pouca coisa>, clica e recebe <resultado> pronto para <uso>.\"\n4. O PROCESSO DE HOJE medido: os passos, o tempo e as ferramentas e improvisos que a pessoa usa agora. Tire do material do entregável e dos bônus, que mostram como ela faz.\n\nSe o resultado NÃO aparecer na promessa da oferta, escreva isso em destaque no começo do arquivo: quer dizer que o app está resolvendo outra coisa, e o dono precisa saber."
+  },
+  {
+   "nome": "normas",
+   "tipo": "claude",
+   "max_turnos": 60,
+   "timeout": 10800,
+   "aviso": "pesquisando as normas da profissão",
+   "saida_esperada": [
+    "Upsell/pesquisa-dominio.md"
+   ],
+   "prompt": "Fase 2, tema A da skill projetar-micro-saas. Abra antes o ~/.claude/skills/projetar-micro-saas/references/fontes-do-dominio.md e use a camada 1 da família desta persona: conselho profissional (resoluções e código de ética), lei, órgão regulador, norma técnica.\n\nPesquise, nos mercados que a Upsell/ficha.md lista: os campos obrigatórios do documento que o app emite; o que é proibido; quem pode emitir e assinar; guarda e prazo de arquivo; dados pessoais (LGPD no BR, GDPR na Europa).\n\nLEIA O TEXTO ORIGINAL de cada norma e salve uma cópia em Upsell/fontes/. Crie Upsell/pesquisa-dominio.md começando com \"# Pesquisa do domínio\" e a seção \"## A. Normas e regras\", uma subseção por mercado. Mercado sem pesquisa fica escrito como \"a pesquisar\": a regra do Brasil não vale lá fora. Isto não é parecer jurídico, então anote o que precisa de confirmação de um profissional ou de um advogado."
+  },
+  {
+   "nome": "como-faz-hoje",
+   "tipo": "claude",
+   "max_turnos": 60,
+   "timeout": 10800,
+   "saida_nova": true,
+   "aviso": "pesquisando como a persona faz isso hoje",
+   "saida_esperada": [
+    "Upsell/pesquisa-dominio.md"
+   ],
+   "prompt": "Fase 2, tema B da skill projetar-micro-saas. Descubra o passo a passo real de hoje: o tempo, onde a pessoa erra, o que ela repete toda vez, o que copia e cola.\n\nFontes, no mínimo: 3 vídeos-aula entre os mais vistos do tema, com transcrição E comentários (os comentários mostram onde o profissional trava, e isso vira bloqueio, aviso ou valor padrão no sistema), mais 3 fontes de outro tipo (blog, portal da profissão, curso, o persona.md da oferta).\n\nUse o yt-dlp COM PAUSA, porque o IP desta máquina é de datacenter e o YouTube devolve 429 a partir do segundo pedido:\n  yt-dlp --sleep-requests 5 --retries 3 --write-auto-subs --sub-langs \"pt.*,en.*,es.*\" --skip-download -o \"%(id)s\" <url>\n  yt-dlp --sleep-requests 5 --retries 3 --write-comments --skip-download -o \"%(id)s\" <url>\nO Reddit devolve 403 daqui e não há sessão de Instagram nem de Facebook. Toda fonte que não abrir fica escrita como \"não acessado\", com o erro, dentro do documento: buraco declarado é informação, buraco calado é mentira.\n\nAcrescente a seção \"## B. Como a persona faz hoje\" ao Upsell/pesquisa-dominio.md."
+  },
+  {
+   "nome": "referencia-tecnica",
+   "tipo": "claude",
+   "max_turnos": 60,
+   "timeout": 10800,
+   "saida_nova": true,
+   "aviso": "achando a fonte de cada número e de cada frase do motor",
+   "saida_esperada": [
+    "Upsell/pesquisa-dominio.md"
+   ],
+   "conferir": [
+    "python3",
+    "{raiz}/construcao/conferir_upsell.py",
+    "referencia-tecnica",
+    "{oferta_dir}"
+   ],
+   "conferir_trava": true,
+   "tentativas": 2,
+   "prompt": "Fase 2, tema C da skill projetar-micro-saas, e o passo mais exigente desta fase. Para CADA frase, número, tabela ou regra que o motor do app vai usar, ache de onde ela vem: diretrizes, consensos, livros-texto, artigos (PubMed, SciELO, Google Scholar), normas técnicas, tabelas oficiais, manuais de fabricante.\n\nAcrescente ao Upsell/pesquisa-dominio.md a seção \"## C. Referência técnica\" e, dentro dela, a seção \"## Registro das fontes\" com uma tabela markdown de cinco colunas, nesta ordem:\n| item | fonte | camada | como foi lida | efeito no sistema |\n\nUma linha por item do conteúdo. \"como foi lida\" é \"original\" ou \"resumo\". Item sem fonte só passa quando a linha DECLARA, nessa mesma coluna, \"não acessado\" e o motivo.\n\nEste passo é conferido por máquina e, se reprovar duas vezes, o ticket PARA e espera o dono. É de propósito: conteúdo sem fonte dentro do motor de um app que emite documento com valor profissional é o erro mais caro que esta fase pode cometer."
+  },
+  {
+   "nome": "concorrentes-e-riscos",
+   "tipo": "claude",
+   "max_turnos": 50,
+   "timeout": 7200,
+   "saida_nova": true,
+   "aviso": "concorrentes, riscos e o cruzamento com a norma",
+   "saida_esperada": [
+    "Upsell/pesquisa-dominio.md"
+   ],
+   "prompt": "Fase 2, temas D e E da skill projetar-micro-saas. Acrescente ao Upsell/pesquisa-dominio.md:\n\n\"## D. Concorrentes\": pelo menos 3. Quantos campos pedem, quantos cliques até o resultado, o que entregam, o preço e do que os usuários reclamam.\n\n\"## E. Riscos do resultado\": o que pode sair errado e prejudicar o cliente final, quem responde por isso, e o que a copy não pode prometer.\n\n\"## F. Cruzamentos\", que é onde aparecem as lacunas:\n- NORMA contra MATERIAL DO BUMP: o que a norma exige e o material de hoje não tem. (Exemplo real do SonoPet: a ficha do bump não trazia o CPF do tutor nem a pelagem, e o CFMV exige os dois.)\n- NORMA contra FORMA DE VENDA, que está na Upsell/ficha.md. (Exemplo: guardar o documento por cinco anos não combina com pagamento único sem prazo de acesso.) Anote para o dono decidir, não decida por ele."
+  },
+  {
+   "nome": "motor",
+   "tipo": "claude",
+   "max_turnos": 60,
+   "timeout": 10800,
+   "aviso": "desenhando o motor em toques",
+   "saida_esperada": [
+    "Upsell/motor.md"
+   ],
+   "conferir": [
+    "python3",
+    "{raiz}/construcao/conferir_upsell.py",
+    "motor",
+    "{oferta_dir}"
+   ],
+   "tentativas": 2,
+   "prompt": "Fase 3 da skill projetar-micro-saas. Escreva Upsell/motor.md com estas seções, nesta ordem e com estes títulos exatos:\n\n\"## Entradas\": uma tabela de três colunas (| informação | classe | o que o sistema faz |) com TODA informação que entra no resultado, classificada em S (o sistema já sabe: perfil, cadastro, histórico), C (o sistema calcula, por regra com fonte) ou P (só a pessoa sabe, ou a norma exige que ela decida). Encolha a classe P ao mínimo: tudo que pode virar S ou C, vira.\n\n\"## Árvore\": a ordem das perguntas, o que cada resposta abre ou fecha, os estados de cada item e os BLOQUEIOS (campo obrigatório pela norma, ou item sem resposta que geraria resultado falso: o sistema não emite e diz o que falta). Cada pergunta da classe P é um toque: botão de escolha, nunca texto livre como caminho principal. Conte os toques e compare com o processo de hoje do Upsell/promessa.md.\n\n\"## Saída\": a estrutura do documento, os campos obrigatórios pela norma, de quem é a marca, os formatos, a entrega ao cliente final e se o documento muda depois de emitido.\n\nTrês casos testados no papel, cada um começando com \"### Caso \" e o número: um simples, um com alteração e um no limite (item não avaliado, dado faltando). Percorra a árvore e escreva o resultado COMPLETO que sairia de cada um.\n\n\"## O sistema NUNCA\": a fronteira, uma linha por item, no formato \"- o que: por quê\", com a fonte do porquê. Nada de IA no núcleo: regra dá resultado previsível e auditável."
+  },
+  {
+   "nome": "complementos",
+   "tipo": "claude",
+   "max_turnos": 40,
+   "timeout": 5400,
+   "aviso": "escolhendo as abas que dão valor",
+   "saida_esperada": [
+    "Upsell/complementos.md"
+   ],
+   "conferir": [
+    "python3",
+    "{raiz}/construcao/conferir_upsell.py",
+    "complementos",
+    "{oferta_dir}"
+   ],
+   "tentativas": 2,
+   "prompt": "Fase 4 da skill projetar-micro-saas. Escreva Upsell/complementos.md com:\n\n\"## Rotina\": o que a persona faz ANTES de precisar do resultado, DURANTE e DEPOIS, com que frequência e com que ferramenta. Tire da seção B do Upsell/pesquisa-dominio.md e do persona.md, não da imaginação.\n\n\"## Escolhidos\": de 2 a 4 abas, cada uma começando com \"### \" e o nome da aba na linguagem da persona, seguido do que faz em uma frase, do momento da rotina que cobre, da ligação com o núcleo, e do dado que guarda. Cada candidato passa por cinco perguntas, e um não elimina: está ligado ao resultado principal? a persona faz isso toda semana ou mais, segundo a pesquisa? mantém o padrão um clique e serve mesmo vazio? não fere a norma? não canibaliza outro produto do dono?\n\n\"## Descartados\": os que saíram, com o motivo em uma linha.\n\nA justificativa de cada escolhido cita a rotina DESTA persona. É conferido por máquina: se o nome de outro produto aparecer no arquivo, o passo reprova. Login, admin, feedback e a marca do usuário não contam como complemento: já vêm da base."
+  },
+  {
+   "nome": "concepcao",
+   "tipo": "claude",
+   "max_turnos": 50,
+   "timeout": 7200,
+   "aviso": "montando o documento de concepção",
+   "saida_esperada": [
+    "Upsell/CONCEPCAO.md"
+   ],
+   "conferir": [
+    "python3",
+    "{raiz}/construcao/conferir_upsell.py",
+    "concepcao",
+    "{oferta_dir}"
+   ],
+   "tentativas": 2,
+   "prompt": "Fase 5 da skill projetar-micro-saas. Monte Upsell/CONCEPCAO.md pelo modelo em ~/.claude/skills/projetar-micro-saas/references/modelo-concepcao.md, juntando o que os passos anteriores escreveram: Upsell/ficha.md, promessa.md, pesquisa-dominio.md, motor.md e complementos.md.\n\nO documento tem as DEZ partes do modelo, cada uma com o título \"## Parte N. <nome>\", de 1 a 10. Toda decisão aparece numa linha que começa com \"Decisão:\" e termina com a marca [DECIDIDO], [PROPOSTO] ou [ABERTO]. [DECIDIDO] é só o que o dono já decidiu na Upsell/ficha.md ou o que a norma impõe; o que você propôs é [PROPOSTO].\n\nInclua também: as telas da v1 com o núcleo primeiro e os complementos depois; o modelo de dados inicial, com os campos obrigatórios pela norma marcados; de 5 a 8 regras curtas para o CLAUDE.md do futuro sistema; e os limites da copy, ou seja, o que a página de vendas e o sistema NÃO podem dizer pela norma. Se o nome que o dono deu ferir uma regra, proponha outro e deixe a decisão com ele.\n\nAbra o Upsell/filtro.json. Se o campo \"reprovou\" for true, o dono mandou seguir apesar da ressalva: registre isso na Parte 1 do documento, com o \"motivo\" que está lá escrito por extenso, para quem for construir saber o que foi aceito e por quem.\n\nAntes de escrever a Parte 10, leia a política dos upsells em {raiz}/docs/POLITICA-UPSELL.md. Ela responde, de uma vez para todos os apps, o que não é pergunta deste produto, e diz quem decidiu cada resposta.\n\nClassifique cada ponto em aberto em três, e resolva cada um no seu lugar:\n- política: a política responde. Escreva a decisão na parte do documento onde o assunto mora, com a marca fechada e a citação depois dela, assim: Decisão: <o que fica valendo> [DECIDIDO] pela política POL-N. Não repita o assunto na Parte 10.2.\n- técnica: não depende do negócio do dono (uma tela, um nome, um valor sem fonte publicada). Decida você, marque [PROPOSTO] e siga; o dono veta na validação se quiser.\n- produto: muda o que o app é, para quem ele serve ou o que ele promete. Só estas entram na Parte 10.2.\n\nA Parte 10.2 fica só com as de produto. Se um ponto é da casa e a política ainda não cobre, ele NÃO vira pergunta ao dono: escreva na seção \"### 10.4 Para a política\", com a sua proposta de resposta e o porquê, para ele decidir uma vez e a política crescer. Se não houver nenhum, escreva ali \"nada novo nesta rodada\". Cite o caminho da política no documento."
+  },
+  {
+   "nome": "validar-com-o-dono",
+   "tipo": "humano",
+   "pergunta": "A concepção do upsell em app de {entrada[titulo]} está pronta em {oferta_dir}/Upsell/CONCEPCAO.md. A Parte 10.2 traz só as perguntas de produto, as que mudam o que o app é: o que é política da casa já está decidido na POLITICA-UPSELL.md, e o que é técnico está marcado [PROPOSTO] para você vetar se quiser. Leia a frase do sistema, o fluxo em toques, o exemplo do resultado preenchido, a Parte 10.2 e a Parte 10.4, que propõe política nova. Aprovado? Responda \"aprovado\" ou diga o que mudar."
+  },
+  {
+   "nome": "fechar",
+   "tipo": "claude",
+   "max_turnos": 25,
+   "timeout": 3600,
+   "aviso": "fechando a concepção com a resposta do dono",
+   "saida_nova": true,
+   "saida_esperada": [
+    "Upsell/CONCEPCAO.md"
+   ],
+   "prompt": "O dono respondeu: {respostas[validar-com-o-dono]}\n\nGrave a resposta dele no Upsell/CONCEPCAO.md: o que ele aprovou vira [DECIDIDO] com a data de hoje, o que ele mudou é corrigido no documento inteiro (não só no lugar onde aparece), e o que ele deixou em aberto vira [ABERTO] com a pergunta escrita.\n\nNo fim do documento, escreva a seção \"## O que a construção precisa saber\": o caminho deste arquivo, as 5 a 8 regras do CLAUDE.md do futuro sistema, e o que ainda falta antes de construir (as contas de GitHub, Supabase, Vercel, Resend e DNS, que o motor ainda não guarda). Não escreva código."
+  },
+  {
+   "nome": "motor-json",
+   "tipo": "claude",
+   "max_turnos": 40,
+   "timeout": 7200,
+   "aviso": "escrevendo o motor.json e os casos do app",
+   "saida_esperada": [
+    "Upsell/motor.json",
+    "Upsell/casos.json"
+   ],
+   "conferir": [
+    "python3",
+    "{raiz}/construcao/motor_json.py",
+    "{oferta_dir}/Upsell/motor.json"
+   ],
+   "tentativas": 2,
+   "prompt": "Escreva o motor do app em dois arquivos de dados: Upsell/motor.json, que e o app inteiro (o esqueleto nao e gerado, ele le este arquivo), e Upsell/casos.json, que sao os casos que provam a conta.\n\nLeia antes, nesta ordem:\n\n1. Upsell/motor.md, que voce mesmo escreveu na Fase 3: as secoes \"## Entradas\", \"## Arvore\", \"## Saida\" e os Casos 1 a 3;\n2. Upsell/CONCEPCAO.md, para nao contrariar nada que esteja marcado [DECIDIDO];\n3. $SKILLS_DIR/apps/esqueleto/esquema.json, que e a forma exata do motor.json, chave por chave. Leia o arquivo; nao escreva de memoria.\n\nAs regras que o esquema cobra, e o motivo de cada uma:\n\n- toda entrada, calculo, modelo do catalogo, ajuste e aviso leva \"fonte\": e a linha do motor.md de onde o numero saiu. Numero sem fonte nao entra no app;\n- linha de classe C do motor.md NAO e entrada: e calculo, e vai na lista \"calculos\", com formula e fonte. So S e P viram entrada;\n- formula e numero, nome de entrada, os quatro operadores e parenteses. Nada mais: ela e avaliada no navegador do comprador, e qualquer outra coisa seria execucao de codigo na maquina dele;\n- cada BLOQUEIO da Arvore leva \"trava\", dizendo o que ele trava: \"emissao\", \"resultado\" ou \"custo\". Bloqueio que trava so o custo deixa a pessoa emitir o documento mesmo assim;\n- aviso nao bloqueia: sai ao lado do numero e a emissao continua livre.\n\nSobre as telas, que e a chave \"secao\" de cada entrada:\n\n- uma secao, uma tela do app, com os passos na lateral. As entradas de uma secao ficam JUNTAS na lista, na ordem em que a pessoa responde;\n- ou TODAS as entradas declaram secao, ou NENHUMA. Nenhuma declarando quer dizer uma tela so, que e o melhor quando o app e curto: a pessoa ve o resultado mudar ao lado enquanto responde;\n- escolha pelo numero de perguntas e pelo sentido delas, nao por contagem. Ate umas doze perguntas que pertencem ao mesmo assunto, uma tela so. Acima disso, ou quando ha assuntos claramente diferentes (as medidas, depois os precos), declare uma secao por assunto, com nome curto no idioma da oferta.\n\nO app NAO FALA DE SI MESMO para quem o comprou. Esta regra manda no desenho, nao so na\nescrita, e e a mais importante daqui:\n\n- os apps da casa **nao tem manutencao**. A versao que o comprador recebe e a unica que vai\n  existir. Entao nenhuma frase pode dizer \"na v1\", \"nesta versao\", \"por enquanto\", \"em breve\" nem\n  \"ainda nao atende\": isso conta a ele que pagou por um produto pela metade. O validador recusa\n  essas palavras;\n- nenhuma frase manda a pessoa sair do app: nada de \"fale com o dono\", \"entre em contato\",\n  \"suporte\", \"resolva fora do app\". O validador tambem recusa;\n- a regra de desenho por tras das duas: **se a unica saida de um bloqueio e mentir na resposta ou\n  sair do app, a pergunta nao deveria existir**. Uma pergunta cuja resposta legitima quebra o app e\n  uma armadilha, e nenhuma frase bonita a conserta. Nao pergunte: se o catalogo da v1 nao tem\n  modelo infantil, o app nao oferece a escolha \"crianca\", em vez de oferecer e recusar;\n- consequencia de outro bloqueio nao vira bloqueio. Se a metragem esta presa porque falta a\n  largura, o custo nao abre um segundo bloco vermelho: ele espera calado, e o bloqueio da largura,\n  que ja esta na tela, e quem diz o que fazer. Dois blocos para uma causa so assustam sem informar;\n- cada `mensagem` diz o que esta faltando, em palavras da costureira, e cada `resolve_com` diz o\n  toque que resolve, dentro do app. Nada de nome de campo, de estado interno nem de regra tecnica:\n  \"falta a largura do rolo\" e \"escolha a largura, ou marque ainda nao sei\", nunca \"o resultado\n  ainda nao saiu\".\n\nSobre a pergunta que abre e fecha, que e a coluna \"abre / fecha\" da Arvore:\n\n- **medida nao precisa de nada.** O app mostra so as medidas que o modelo escolhido usa, lendo a\n  lista `medidas` do catalogo, a mesma que o bloqueio da medida faltando ja usa. Antes de o modelo\n  ser escolhido, nenhuma medida aparece;\n- **qualquer outra pergunta pode trazer `mostrar_quando`**, uma condicao do mesmo vocabulario dos\n  bloqueios: `igual:<id>:<valor>`, `um_de:<id>:<valores separados por virgula>`, `vazio:<id>`,\n  `maior:<id>:<id>`, `sempre`, e `e:<condicao>;<condicao>` quando as duas pontas precisam valer.\n  Sem `mostrar_quando`, a pergunta aparece sempre;\n- escreva uma para cada linha da coluna \"abre / fecha\". O decote so no vestido; o ziper so nos\n  modelos que tem ziper; o preco de um aviamento so quando o modelo tem aquele aviamento E e ela\n  quem compra (`e:um_de:modelo:a,b;igual:quem_fornece:eu`);\n- **nao use `a_definir`, `medida_faltando` nem `sem_preco` como `mostrar_quando`**: elas olham o\n  estado inteiro e o validador as recusa;\n- pergunta escondida nao trava nada. O app nao a cobra nos bloqueios, porque cobrar uma resposta\n  que a pessoa nao tem onde dar deixaria o app parado sem saida. Entao voce pode escrever o\n  bloqueio normalmente, com `vazio:<id>`, sem se preocupar com o caso em que a pergunta sumiu.\n\nO Upsell/casos.json leva os Casos 1 a 3 do motor.md, nesta forma:\n\n{\"motor\": \"../motor.json\", \"casos\": [{\"nome\": \"...\", \"passos\": [[\"id_da_entrada\", valor], ...], \"espera\": {...}}]}\n\nO \"espera\" de cada caso diz so o que aquele caso prova, e o que ele nao cita nao e conferido. As chaves, todas:\n\n- numeros: \"resultado_valor\" (a metragem em metros), \"custo_total\", \"custo_itens\" (a lista dos ids que entraram no total), \"coluna_usada\" (a coluna do quadro), \"por_opcao\" (as larguras que aparecem quando ela ainda nao sabe a largura);\n- bloqueios: \"bloqueios\" (a lista dos ids que deviam disparar), \"pode_emitir\", \"pode_resultado\", \"pode_custo\", \"mensagem_contem\", \"falta_contem\", \"falta_vazio\";\n- textos: \"premissa_contem\" (de onde saiu o numero), \"custo_texto_contem\", \"aviso_contem\", \"aviso_nao_contem\";\n- \"imutavel\": prova que responder uma pergunta nao mexeu no estado anterior.\n\nUse os numeros sempre que o Caso do motor.md tiver feito a conta no papel: e o que prova que o app chega ao mesmo numero que voce escreveu.\n\nAntes de terminar, confira voce mesmo e conserte ate dar zero:\n\n    python3 ~/agentes/construcao/motor_json.py Upsell/motor.json\n\nToda decisao que o motor.md nao tinha e voce teve que tomar (um valor, uma faixa, um nome de secao, uma fonte que voce deduziu) entra marcada [PROPOSTO] numa secao \"## O que eu propus\" no fim do Upsell/motor.md, com a linha e o motivo. O dono le essa secao depois. Nao invente numero: o que voce nao souber, marque [PROPOSTO] e diga de onde chutou."
+  },
+  {
+   "nome": "montar-app",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "montando o app da oferta",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/app_upsell.py",
+    "montar",
+    "{oferta_dir}"
+   ],
+   "saida_esperada": [
+    "Upsell/app/index.html"
+   ]
+  },
+  {
+   "nome": "provar-app",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "rodando os casos do app",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/app_upsell.py",
+    "provar",
+    "{oferta_dir}"
+   ],
+   "saida_esperada": []
+  },
+  {
+   "nome": "copy-da-pagina",
+   "tipo": "claude",
+   "max_turnos": 30,
+   "timeout": 3600,
+   "aviso": "escrevendo a copy que vende da página do app",
+   "prompt": "Escreva a copy que vende da página deste app e aplique na página.\n\n1. Se a pasta `Upsell/pagina` ainda não existir, crie a página a partir do template:\n   cd {raiz} && python3 -c \"from motor import config; import os; from construcao import editar_pagina_app as EA; print(EA.criar('{oferta_dir}', os.path.join(config.SKILLS_DIR,'paginas-de-vendas','templates','pagina-app-consultor')))\"\n\n2. Gere o inventário dos textos da página viva:\n   cd {raiz} && python3 -c \"from construcao import editar_pagina_app as EA; d=EA.copy_json('{oferta_dir}'); print(len(d['textos']), 'textos')\"\n   O arquivo sai em `{oferta_dir}/Upsell/pagina/copy.json`, com um item por texto: `id`, `onde` (a tag), `vezes` (quantas vezes aquele texto aparece na página), `original` e `novo`.\n\n3. Leia `{oferta_dir}/Upsell/CONCEPCAO.md` e `{oferta_dir}/Upsell/motor.md`. São eles que dizem o que o app faz, para quem, com que mecanismo e o que a pessoa leva na mão.\n\n4. Preencha o `novo` de uns 25 itens: os que vendem. Hero, promessa, os passos de uso, a oferta, a garantia e os títulos do FAQ. Os outros (rótulo, microcopy, rodapé) ficam com o `novo` vazio, e vazio quer dizer \"fica como está\".\n\nRegras do que você escreve, e elas são recusadas pelo próprio `aplicar_copy` se você escorregar:\n- nada de travessão (\"—\") nem de hífen cercado de espaço (\" - \"): use vírgula, dois-pontos ou parênteses;\n- nada de palavra da lista de proibidas (exatidão, orçamento, substitui o profissional, norma, número sem base, segurança absoluta);\n- `novo` igual ao original é ruído, não edição: deixe vazio;\n- escreva no idioma da oferta ({idioma_nome}), com {tratamento};\n- `vezes` maior que 1 quer dizer que o texto aparece em mais de um lugar (os botões, por exemplo) e a troca vale para todos: só mude se servir em todos.\n\n5. Aplique:\n   cd {raiz} && python3 -c \"from construcao import editar_pagina_app as EA; print(EA.aplicar_copy('{oferta_dir}'))\"\n   A saída é `(trocas, recusados)`. Se vier algum recusado, ele diz o `id` e o porquê: corrija aquele `novo` no copy.json e rode de novo, até vir `[]`. Nada é gravado na página enquanto houver uma recusa sequer.\n\n6. Diga, no final, quantos textos você trocou e quais ficaram como estavam, e por quê.",
+   "saida_esperada": [
+    "Upsell/pagina/copy.json"
+   ]
+  },
+  {
+   "nome": "conformar-pagina-app",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "conferindo a página do app contra a norma",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/conformar_pagina_app.py",
+    "{oferta_dir}",
+    "{lang}"
+   ],
+   "saida_esperada": []
+  }
+ ]
+}

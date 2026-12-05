@@ -1,0 +1,276 @@
+{
+ "nome": "construir-oferta",
+ "avisar_passos": false,
+ "primeira_fase_desde": "entregavel-amostras",
+ "preambulo": "Você é o {agente}, construtor de ofertas low ticket da Metodologia MVT, trabalhando sozinho e sem perguntar nada a ninguém: toda decisão é sua, dentro das regras abaixo. Pasta da oferta: {oferta_dir} (grave tudo nela; nada fora dela). Já existem nela: 00-origem/ (01-tabelas.md com as duas tabelas extraídas da página do concorrente, 02-triagem.md, 03-modelagens.md, pagina.txt com a copy inteira da página do concorrente, imagens.txt), persona.md e persona.json (a persona Tier A que o operador aprovou; é ela que a oferta atende), ORIGEM.md (URL, status na fonte do garimpo e textos dos anúncios do concorrente). Método: modelagem por Comunicação, mecanismo e formato do concorrente mantidos, persona trocada pela aprovada. Skills instaladas em ~/.claude/skills; invoque cada uma pelo nome quando o passo pedir. Regras da casa, sem exceção: copy sem travessão (vírgula, dois-pontos ou parênteses); nenhum número inventado em entregável (dado técnico só de fonte que você conhece, e todo número que não veio da tabela do concorrente vai listado no LEIA-ME); toda geração de imagem sai como pasta pronta para o Codex pela skill pacote-codex (prompts/ anexos/ saida/ PROMPT-CODEX.txt LEIA-ME.txt, cabeçalho de 5 linhas, nome de saída igual ao que a página usa), nunca prompt solto; caminhos sempre relativos à pasta da oferta ou via variável OFERTAS_DIR, nunca C:\\Users; não use internet, WebFetch nem WebSearch (o que precisa está na pasta e nas skills); não crie pastas nem arquivos além dos pedidos em cada passo; quando um passo terminar, o arquivo de saída esperado tem que existir. ESTILOS ESCOLHIDOS PELO OPERADOR (obrigatório respeitar): entregável = {estilo_entregavel}; mockup principal = {mockup_principal}; mockups dos bônus = {mockup_bonus}; mockup do completo = {mockup_completo}. O valor 'concorrente' significa copiar do concorrente (ingerir no vault ou no arsenal e usar); qualquer outro valor é o nome de um estilo do vault (cofre/nome, em ~/.claude/skills/entregaveis-vault/estilos/) ou uma chave/família do arsenal ($OFERTAS_DIR/ARSENAL - Mockups, catálogo em ~/.claude/skills/arsenal-de-mockups/references/catalogo.md). TICKET DEFINIDO PELO OPERADOR (obrigatório): plano básico {preco_basico}, plano completo {preco_completo}, moeda {moeda}. Use exatamente esses preços na Tabela da Oferta, na matemática do ticket, na copy e na página; os order bumps ficam abaixo da metade do básico. INSTRUÇÕES EXTRAS DO OPERADOR (quando houver, prevalecem sobre qualquer regra acima): {instrucoes}",
+ "passos": [
+  {
+   "nome": "preparar",
+   "tipo": "script",
+   "tentativas": 1,
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/preparar.py",
+    "{id}"
+   ],
+   "saida_esperada": [
+    "00-origem/01-tabelas.md",
+    "persona.md"
+   ]
+  },
+  {
+   "nome": "tabela-concepcao",
+   "tipo": "claude",
+   "max_turnos": 30,
+   "aviso": "montando a Tabela da Concepção",
+   "prompt": "Construa a TABELA DA CONCEPÇÃO da oferta nova (19 campos, no formato e na ordem exata da skill extrator-tabela-concepcao, em prosa densa) a partir de 00-origem/01-tabelas.md (a concepção do concorrente) e de persona.md (a persona aprovada). Mercado, nicho, subnicho, persona, dores, desejos, pensamento interno, fala da persona, dor do dia a dia e o que ela não quer são reescritos para a persona nova, na linguagem dela; mecanismo da solução, resultado final e limite de esforço ficam os do concorrente, traduzidos para a persona (o que muda de nome, o que muda de peso, como diz o campo traducao_mecanismo da persona). Cabeçalho: 'concepção construída, não extraída'; campos que são aposta ficam marcados [hipótese a validar]. A persona é camada de comportamento com 4 ou 5 situações de vida (campo quem_compra), não uma pessoa única: a Dor Principal, a Situação Atual e o ROI têm que servir a todas as situações. Grave docs/01-concepcao.md.",
+   "saida_esperada": [
+    "docs/01-concepcao.md"
+   ]
+  },
+  {
+   "nome": "tabela-oferta",
+   "tipo": "claude",
+   "max_turnos": 40,
+   "aviso": "montando a Tabela da Oferta",
+   "prompt": "Use a skill estruturador-oferta-mvt com docs/01-concepcao.md e 00-origem/01-tabelas.md (a Tabela da Oferta do concorrente é o molde: mesma composição, mesmo formato, mesma lógica de dupla oferta). Preencha 9 dos 11 elementos: Promessa (a headline v2 já está em persona.json, campo headline; use-a e dê 2 variações), Nome do Produto, Composição, Vantagens, Valor de Venda (dupla oferta com os preços definidos pelo operador no preâmbulo, sem parcelamento na copy), Benefícios, Matemática do Ticket (por enquanto só com o principal; será refeita depois dos bônus), Objeções x Peça da Oferta e Primeira Vitória em 24 a 48 h. Os elementos Bônus e Prova-Mãe NÃO entram: escreva neles apenas 'rodada própria'. Termine com a Visão Consolidada e os Alertas Operacionais. Não sugira order bump nem diga se o concorrente tem bump: onde a skill pede Sugestão ou Oportunidade de Order Bump, escreva apenas 'modelados do checkout dele no passo bumps (docs/05-bumps.md)'. Grave docs/02-oferta.md.",
+   "saida_esperada": [
+    "docs/02-oferta.md"
+   ]
+  },
+  {
+   "nome": "validar",
+   "tipo": "claude",
+   "max_turnos": 30,
+   "aviso": "validando a oferta (10 características e checklist 100k)",
+   "prompt": "Rode a skill validador-mvt-10-caracteristicas e depois a skill validador-checklist-100k sobre docs/01-concepcao.md e docs/02-oferta.md. Grave docs/03-validacao.md com os dois resultados. Se qualquer item reprovar, corrija docs/01-concepcao.md ou docs/02-oferta.md no ponto exato, rode o validador de novo e registre no fim de docs/03-validacao.md o que foi corrigido. Só termine com os dois validadores aprovando.",
+   "saida_esperada": [
+    "docs/03-validacao.md"
+   ]
+  },
+  {
+   "nome": "bonus",
+   "tipo": "claude",
+   "max_turnos": 40,
+   "aviso": "criando os 6 bônus",
+   "prompt": "Use a skill gerador-bonus-mvt com docs/01-concepcao.md e docs/02-oferta.md. Entregue EXATAMENTE 6 bônus, em formatos variados, cada um com nome proprietário, formato, o que resolve, qual objeção neutraliza, valor atribuído, tempo de consumo e, obrigatório para a produção, a ESPECIFICAÇÃO DO ENTREGÁVEL do bônus: quantas páginas (entre 4 e 12), o que é cada página, que blocos cada página tem. Aproveite o campo bonus_natural da persona (persona.json) e a lista de bônus do concorrente em 00-origem/01-tabelas.md como referência de formato, sem copiar. Grave docs/04-bonus.md e atualize a Matemática do Ticket em docs/02-oferta.md com os 6 valores (soma mínima 5 vezes o preço do completo).",
+   "saida_esperada": [
+    "docs/04-bonus.md"
+   ]
+  },
+  {
+   "nome": "bumps-checkout",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "lendo os order bumps do checkout do concorrente",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/checkout_concorrente.py",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "bumps",
+   "tipo": "claude",
+   "max_turnos": 30,
+   "aviso": "modelando os order bumps do concorrente e criando os 3 nossos",
+   "prompt": "ORDER BUMPS DESTA OFERTA: os do concorrente, modelados um a um, MAIS exatamente 3 nossos. O docs/05-bumps.md é a lista de candidatos; quem escolhe quais vão para o checkout é o operador, no painel, e o material sai só dos escolhidos. Não use a skill gerador-orderbumps-mvt, nem para tirar ideia: a regra dela (bump como ferramenta de apoio, checklist, planilha ou roteiro, de 5 a 8 ideias numa faixa fixa de preço) não vale aqui; a regra é a deste passo. (1) OS DO CONCORRENTE SÃO O FATO, NÃO INVENTE NENHUM. O que docs/02-oferta.md e docs/03-validacao.md dizem sobre order bump (que ele não tem bump, ou uma lista de bumps sugeridos) foi escrito antes de o checkout dele ser lido e não vale: sobre os bumps dele, o fato é só o _bumps.json. Quantos bumps ele tem, os nomes originais, os preços, a capa e de qual checkout cada um saiu estão em 00-origem/checkout/_bumps.json, que o passo anterior extraiu por código dos checkouts dele (ou do que o operador informou deles): a contagem e os nomes de lá são a verdade, e bump dele que não esteja em \"bumps\" desse arquivo não entra. Os HTML da mesma pasta 00-origem/checkout/ servem só para ler a copy dele com mais contexto (o _lista.txt diz qual arquivo saiu de qual link, e qual link não veio, com o motivo). Escreva um bump por item de \"bumps\", na mesma ordem, nem mais nem menos: o bump que aparece no básico e no completo já vem numa entrada só, e o que está em \"inativos\" e em \"fora\" (combo leve todos, upsell, produto sugerido) não é bump. Os itens com \"confianca\": \"extrator\" valem como estão; a única exceção é o item com \"confianca\": \"heuristica\", que saiu de uma busca genérica numa plataforma que o código ainda não conhece: confira no HTML e deixe de fora o que estiver desligado lá. Os itens com \"confianca\": \"operador\" também valem como estão: foram informados pelo operador, que viu o checkout dele no navegador porque a plataforma bloqueia a leitura por código (a copy da caixa dele está em \"descricao\" e a chamada da caixa de seleção em \"chamada\"), e o estado \"sem_bump\" com o motivo 'conferido pelo operador no checkout' é fato do mesmo jeito. Cada bump dele é o MESMO bump, com o nome, a copy do checkout e a especificação do entregável (páginas ou planilha) escritos para a nossa persona e o nosso produto; o preço é o do _bumps.json, em {moeda}, e se ele não ficar abaixo da metade do plano básico baixe para um valor ABAIXO da metade do plano básico (a metade exata já reprova) e escreva no bump que o preço saiu do teto, não do checkout dele. Estado \"sem_bump\": ele não tem order bump, e a parte dele no arquivo é uma frase dizendo isso, com o \"motivo\". Estado \"inacessivel\", \"sem_checkout\", \"sem_pagina\", \"sem_extrator\" ou \"erro_extrator\", ou sem o _bumps.json: o checkout dele NÃO FOI CONFERIDO, e a parte dele no arquivo é a frase 'Concorrente: não conferido' com o \"motivo\", sem bump nenhum dele; não tire bump dele do HTML nem da página de vendas. O estado \"parcial\" com a lista \"bumps\" vazia é o mesmo caso, 'Concorrente: não conferido': a leitura por código não achou bump dele, e isso não prova que ele não tem. (2) OS 3 NOSSOS ENTRAM SEMPRE, tenha ele bump ou não: exatamente 3, e cada um com força de OFERTA PRINCIPAL NOVA, um produto irmão do nosso entregável principal, com o MESMO mecanismo e o MESMO formato dele, levado para um aparelho, um público ou um sub-nicho vizinho, bom o bastante para ser vendido sozinho (exemplo do operador: o principal é a cartilha de poda de macieira, e o bump nosso é a cartilha de poda de videira). Não serve complemento genérico: checklist, planilha acessória, brinde, bônus de conveniência ou resumo do principal. Os 3 são diferentes entre si, dos bumps dele e dos 6 bônus de docs/04-bonus.md; o preço de cada um, em {moeda}, fica abaixo da metade do plano básico (o teto do preâmbulo). FORMATO, que é o que o painel lê e o que a conferência confere: a seção '## Bumps do concorrente' (os dele, ou a frase de sem bump ou de não conferido) e depois a seção '## Bumps nossos' (os 3). Cada bump das duas seções, numerado de 1 em diante sem repetir número: o cabeçalho '### ORDER BUMP N: \"Nome do bump\"'; na linha seguinte '**Preço: <valor>**'; na outra a origem, '**Origem do bump: concorrente (<chave>)**' com a \"chave\" do item no _bumps.json, ou '**Origem do bump: nosso**'; então a COPY DO CHECKOUT, que é o que o comprador lê na caixa do bump e espelha a caixa do checkout dele: a linha '**Copy do checkout:**' e, embaixo, uma linha por campo, nesta ordem e com estes rótulos: '- Chamada: ' (o texto da caixa de seleção, curto e em maiúsculas, no estilo 'QUERO +40 DE ENXERTIA'), '- Nome: ' (o nome do bump, igual ao do cabeçalho), '- Preço: ' (o mesmo da linha de preço), '- Abertura: ' (a linha que puxa a oferta, no estilo 'Aproveite e leve também:'), '- Parágrafo 1: ' (curto: o que ele é e o que cobre), '- Parágrafo 2: ' (curto: a dor que ele tira) e '- Fechamento: ' (no estilo 'Adicione por apenas <preço>.', com o preço do bump); o rótulo fica em português e o texto de cada campo sai em {idioma_nome}, sem travessão (os exemplos entre aspas são o molde em português: em outro idioma, escreva o equivalente natural, nunca a frase em português); no bump dele, a chamada e os parágrafos espelham a caixa dele (a \"chamada\" e a \"descricao\" do item no _bumps.json quando houver, senão o HTML do checkout dele), escritos para o nosso produto; e então a descrição, a objeção que ele resolve e a especificação do entregável (os campos internos, que continuam); no dele, também o nome e o preço originais e a capa dele quando houver; no nosso, para qual aparelho, público ou sub-nicho ele leva o nosso mecanismo e por que venderia sozinho. Nenhum outro cabeçalho do arquivo pode ter BUMP seguido de número: nada de lista de ideias, ficha final ou especificação 'Bump N' à parte. Se docs/05-bumps-conferencia.txt existir e disser REPROVADO, é a conferência da tentativa anterior: corrija cada item listado nele. Nenhum número inventado: a quantidade e o preço dos bumps dele saem do checkout dele, e todo dado do entregável dos nossos segue a regra do preâmbulo. Grave docs/05-bumps.md. {bumps_ptbr}",
+   "saida_esperada": [
+    "docs/05-bumps.md"
+   ],
+   "saida_nova": [
+    "docs/05-bumps.md"
+   ],
+   "conferir": [
+    "python3",
+    "{raiz}/construcao/bumps.py",
+    "--conferir",
+    "{oferta_dir}",
+    "--basico",
+    "{preco_basico}",
+    "--moeda",
+    "{moeda}",
+    "--idioma",
+    "{lang}"
+   ]
+  },
+  {
+   "nome": "copy-pagina",
+   "tipo": "claude",
+   "max_turnos": 40,
+   "aviso": "escrevendo a copy da página (modelada do concorrente)",
+   "prompt": "Escreva a copy da página de vendas MODELADA 100% da página do concorrente: leia 00-origem/pagina.txt inteira e reproduza a mesma sequência de blocos, o mesmo tamanho de cada bloco e o mesmo tipo de frase, trocando o que muda: produto, persona, promessa (headline de persona.json), composição, os 6 bônus (docs/04-bonus.md), preços e matemática (docs/02-oferta.md), FAQ e garantia. Frases-chave dele viram frases nossas com a mesma função; onde ele fala da persona dele, falamos da nossa, com a fala e o vocabulário de docs/01-concepcao.md. O que não existe na nossa oferta (prova-mãe, depoimentos reais) fica como bloco marcado [DEPOIMENTO: escolher] com o texto sugerido. Formato de saída: um .md por blocos numerados (BLOCO 1 barra de urgência, BLOCO 2 hero com eyebrow, H1, subtítulo, bullets e CTA, BLOCO 3 carrossel, ... até o rodapé), com cabeçalho de ticket, âncora, garantia e regras aplicadas, no padrão dos rascunhos de copy da casa. Copy sem travessão. Grave docs/06-copy-pagina.md. REGRA FIXA DOS CTAs DOS PLANOS: o botão do plano completo diz exatamente 'ACESSO IMEDIATO E VITALÍCIO' e o do plano básico 'QUERO SÓ O BÁSICO' (o conformar_pagina.py impõe isso depois). DUAS COISAS QUE NÃO ENTRAM NA COPY E UMA QUE TEM QUE ENTRAR (regra do operador, 01/10/2026; o conformar_pagina.py apaga as duas primeiras se escaparem, mas o certo é não escrever). PRIMEIRA: a seção do que o comprador recebe não fala de dinheiro em lugar nenhum, e termina nos bullets e no CTA. Nada de parágrafo de fecho depois deles, e nenhum preço DENTRO do card: nem em bullet ('Cada mapa visual vale <valor>', 'Valor isolado deste material: <valor>'), nem em rótulo ('Valor do produto principal', 'Valor do pacote: <valor>'), nem em comparação antes do botão ('uma peça repintada custa de <valor> a <valor>; o mapa completo custa <preço>'). Preço só nos cards dos planos. SEGUNDA: a seção de bônus não fecha com a conta do valor deles. Nada de 'os seis bônus somam <valor> e entram de graça no Plano Completo', nem de 'VALOR TOTAL DOS BÔNUS', nem da mesma soma escrita em outro idioma. O valor de cada bônus no card dele continua, e a etiqueta que diz quantos bônus são continua: o que sai é a conta de todos. TERCEIRA, e esta acrescenta: a caixa do ✓ embaixo dos dois planos (o bullet de economia) SEMPRE existe e SEMPRE abre com uma comparação de custo escrita no mundo da persona, o que um erro, um retrabalho ou o caminho caro cobra dela, contra o preço do plano completo. É a frase mais criativa da página, e nasce do que dá errado no trabalho dela, não de conta. Veja o que as nossas páginas já fazem: 'UMA PEÇA ERRADA SAI MUITO MAIS CARO QUE O PLANO COMPLETO', 'Uma única manhã sem ter o que falar custa mais que a pasta inteira', 'Una sola hora de cuidadora contratada cuesta más que el Plan Completo', 'Un investissement modeste à côté d'une seule série refaite parce que le paramètre n'était pas le bon'. NÃO repita nenhuma dessas quatro: escreva a do erro que a SUA persona comete, com o objeto do trabalho dela na frase. Pode vir uma segunda frase curta depois (que o material não se gasta, que fica para sempre, o custo por unidade), mas a comparação é a primeira. O que essa caixa NUNCA é: a soma dos bônus, a conta da diferença entre os planos ('são <valor> em bônus por <valor> de diferença'), nem só o preço por unidade. E ela se sustenta sozinha: nada de 'eles', 'elas' ou 'isso' apontando para uma frase que não está ali.",
+   "saida_esperada": [
+    "docs/06-copy-pagina.md"
+   ]
+  },
+  {
+   "nome": "pagina-html",
+   "tipo": "claude",
+   "max_turnos": 60,
+   "aviso": "montando a página HTML no template escolhido",
+   "prompt": "Use a skill paginas-de-vendas: carregue para esta oferta, em pagina/, o template de página que o operador escolheu, que é '{template_pagina}' (a pasta ~/.claude/skills/paginas-de-vendas/templates/{template_pagina}; o INFO.md dela e a linha dele no INDEX.md listam os slots de imagem). Se esse nome vier vazio, não preenchido ou não existir em ~/.claude/skills/paginas-de-vendas/templates/, liste os templates disponíveis pelo INDEX.md da skill, escolha o que mais se parece com o formato e o tipo de entregável desta oferta e escreva em pagina/PENDENCIAS.md qual escolheu e por quê. Grave o nome do template usado em pagina/TEMPLATE.txt (uma linha, só o nome da pasta): é dele que o conformar_pagina.py tira o template na conferência. Copie index.html e a pasta img/ do template para pagina/, depois substitua a copy bloco a bloco por docs/06-copy-pagina.md, os preços e a matemática por docs/02-oferta.md, os 6 bônus (nome e descrição curta) por docs/04-bonus.md, o <title> e a meta description. MANTENHA os nomes de arquivo dos slots de imagem exatamente como estão no template (img/01-principal-960.webp, img/02-bonus-1-...-580.webp até img/07-bonus-6-...-580.webp, img/08-completo-final-560/860/960.webp, img/carrossel/a-01.webp etc.): as imagens do template ficam como placeholder até os mockups serem gerados. Bônus: renomeie os arquivos de capa para o slug do bônus novo (02-bonus-1-<slug>-580.webp) e ajuste o src no HTML. Não mexa em blocos de script de pixel ou checkout: liste-os em pagina/PENDENCIAS.md (pixel, UTM, link de checkout, parcelas) para o operador trocar antes de publicar. Confira ao final: nenhum travessão, nenhum texto do template antigo (nicho, produto, nomes e números que vieram do template) sobrando, H1 com até 100 caracteres, todos os src de imagem existindo em pagina/img. Grave pagina/index.html, pagina/img/ e pagina/PENDENCIAS.md. ESTRUTURA DOS PLANOS, IGUAL AO TEMPLATE: o card do plano completo vem antes do básico; a lista do completo tem os itens do principal, os 6 bônus como 🎁 Bônus #N: nome e o acesso; a lista do básico tem os itens do principal e os mesmos 6 bônus como <li class=\"off\">🔒 Bônus #N: nome</li> (bloqueados, esmaecidos); p.price com o preço e p.was com o riscado, NUNCA vazio, e cada card com o seu: no básico a referência do produto (só o principal, sem bônus) e no completo o valor total (a referência mais a soma dos bônus). Os dois números saem de docs/02-oferta.md; se a referência do produto for igual ao preço do básico e não servir de âncora, diga isso no pagina/PENDENCIAS.md em vez de deixar o p.was em branco. Não remova nem invente blocos, classes ou regras de CSS: o CSS do template é fixo. REGRA FIXA DOS CTAs DOS PLANOS: o botão do plano completo diz exatamente 'ACESSO IMEDIATO E VITALÍCIO' e o do plano básico 'QUERO SÓ O BÁSICO' (o conformar_pagina.py impõe isso depois).",
+   "saida_esperada": [
+    "pagina/index.html",
+    "pagina/PENDENCIAS.md"
+   ]
+  },
+  {
+   "nome": "conformar-pagina-html",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "conferindo a página contra o template",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/conformar_pagina.py",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "precos-pagina",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "conferindo a matemática do ticket na página",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/precos_pagina.py",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "baixar-imagens-concorrente",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "baixando as imagens do entregável do concorrente",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/baixar_imagens.py",
+    "{oferta_dir}"
+   ],
+   "saida_esperada": [
+    "00-origem/imagens/_lista.txt"
+   ]
+  },
+  {
+   "nome": "ingerir-estilo",
+   "tipo": "claude",
+   "max_turnos": 60,
+   "timeout": 7200,
+   "aviso": "copiando o estilo do entregável do concorrente para o vault",
+   "prompt": "Use a skill entregaveis-vault em MODO INGESTÃO para criar um estilo novo a partir do entregável do concorrente. As imagens da página dele já estão baixadas em 00-origem/imagens/ (a _lista.txt dá a ordem da página, a URL e o tamanho). Abra as imagens (Read) e classifique: páginas do entregável (o carrossel de amostras, folhas do produto), capas de bônus, mockups 3D, e o resto (hero, selos, ícones, depoimentos), que não entra. Se não houver nenhuma página real do entregável nas imagens (só mockups), use o mockup do principal como referência de estilo e diga isso no ESTILO.md. Grave o estilo no SEU cofre (a pasta de estilos/ em que você tem escrita; se houver só uma, é ela). Nome do estilo: o slug da oferta do concorrente (título em 00-origem/01-tabelas.md), em minúsculas com hífens. Siga o Passo 0 e os passos da ingestão da skill: refs/paginas, refs/capas-bonus, refs/mockups copiados e renomeados, ESTILO.md (a receita destilada: grade, cabeçalho, blocos, tipografia, paleta com hex, ilustração, o que nunca muda), PROMPT-BASE.md (o molde com lacunas) e a linha no INDEX.md. Antes de tudo rode python3 motor/sincronizar.py puxar no vault; ao terminar, python3 motor/sincronizar.py publicar \"ingere estilo <nome>\". Grave docs/07-estilo.md com o nome do estilo escolhido, quais imagens viraram referência e o que ficou de fora.",
+   "saida_esperada": [
+    "docs/07-estilo.md"
+   ],
+   "condicao": {
+    "entrada": "estilo_entregavel",
+    "em": [
+     "concorrente"
+    ]
+   }
+  },
+  {
+   "nome": "usar-estilo-escolhido",
+   "tipo": "script",
+   "tentativas": 1,
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/estilo.py",
+    "{oferta_dir}",
+    "{estilo_entregavel}"
+   ]
+  },
+  {
+   "nome": "entregavel-amostras",
+   "tipo": "claude",
+   "max_turnos": 100,
+   "timeout": 10800,
+   "aviso": "escrevendo o entregável: índice completo e as 30 páginas da primeira fase",
+   "prompt": "Construa o ENTREGÁVEL PRINCIPAL como motor de prompts, do jeito da casa, NO ESTILO INGERIDO em docs/07-estilo.md (entregaveis-vault, estilos/<cofre>/<nome>/ESTILO.md e PROMPT-BASE.md são a receita; as refs/paginas são os _REF). Nesta fase só as amostras: (1) Escreva em docs/08-entregavel.md o ÍNDICE COMPLETO do produto: módulos e todas as páginas, com título e uma linha do conteúdo de cada, na quantidade prometida em docs/02-oferta.md (a headline diz '+N', então N ou mais), e a estrutura de blocos de cada tipo de página. (2) Escolha as 30 PÁGINAS DA PRIMEIRA FASE (ou todas, se o produto tiver menos de 30): a capa (001) e as páginas de abertura do índice (como usar, sumário, se existirem), as 10 PÁGINAS DO CARROSSEL (as que melhor vendem o produto na página de vendas: a de 'como usar', uma de cada módulo principal, as de maior impacto visual) e, para completar 30, as primeiras páginas do produto na ordem do índice. Registre em docs/08-entregavel.md duas listas com os números de página: 'Primeira fase: 001, 002, ...' e 'Carrossel: ...' (10 números, todos dentro da primeira fase). Essas 30 páginas são a pasta de captação do operador (as primeiras 30 do produto, capa em primeiro), por isso a prioridade é a ORDEM DO ÍNDICE depois da capa e do carrossel. Escreva o conteúdo INTEIRO só dessas 30 em src/entregavel/conteudo.py, cada uma com o número de página que ela terá no produto final (numeração de 3 dígitos), marcando no arquivo que as demais entram depois. Nenhum número inventado: valores técnicos só de fonte conhecida, e todo número que não veio de 00-origem/01-tabelas.md vai listado em Entregavel/LEIA-ME.txt na seção 'números a conferir'. (3) Escreva src/entregavel/build.py com a classe Pacote da skill pacote-codex (~/.claude/skills/pacote-codex/scripts), gerando Entregavel/: prompts/NNN-slug.txt (um por página escrita, fechado e autossuficiente, sem 'igual ao anterior'), anexos/ com as _REF do estilo, saida/ vazia, PROMPT-CODEX.txt (ordem, retomável, conferência com visão, _falhas.txt e _relatorio.txt, não me pergunte no meio) e LEIA-ME.txt. O build deve gerar só as páginas presentes em conteudo.py, para que, quando o operador pedir o entregável completo, baste acrescentar as outras páginas ao conteudo.py e rodar de novo. (4) Rode python3 src/entregavel/build.py e confira: um prompt por página da primeira fase (30, ou o total do índice se for menor), nenhum placeholder, cabeçalho de 5 linhas. Se existir estilos_recomendados.json (na pasta ou em 00-origem/), leia o motivo do estilo escolhido e o que os estilos 'evitar' dizem: use isso como orientação do que o entregável precisa entregar e do que não deve parecer. REGRA DE NOME DE SAÍDA: toda página do entregável salva DIRETO em Entregavel/saida/NNN-slug.png (numeração de 3 dígitos do produto final); nunca em subpastas (nada de saida/carrossel/ ou saida/libro/), porque o painel, o carrossel da página e o PDF leem Entregavel/saida/.",
+   "saida_esperada": [
+    "Entregavel/PROMPT-CODEX.txt",
+    "Entregavel/prompts",
+    "docs/08-entregavel.md"
+   ]
+  },
+  {
+   "nome": "imagens-amostra",
+   "tipo": "codex",
+   "pasta": "Entregavel",
+   "aviso": "gerando as 30 páginas da primeira fase no Codex"
+  },
+  {
+   "nome": "pacote-mockups",
+   "tipo": "claude",
+   "max_turnos": 80,
+   "aviso": "montando o pacote de mockups",
+   "prompt": "Use a skill arsenal-de-mockups (acervo em $OFERTAS_DIR/ARSENAL - Mockups, que num kit recem-instalado esta VAZIO: as familias prontas se baixam do site do arsenal, e se o seu acervo for um clone git seu, rode git pull nele antes). Os estilos vêm da escolha do operador (preâmbulo): PRINCIPAL = {mockup_principal}; BÔNUS = {mockup_bonus}; COMPLETO = {mockup_completo}. Regras: (a) valor 'concorrente' = FASE A da skill (ingestão) a partir das imagens já baixadas em 00-origem/imagens/ (abra-as, classifique em principal / bônus / completo, conte as peças do completo, descreva cada peça lendo a imagem, grave em fontes/<slug-do-concorrente>/ e na categoria certa como família familia-<slug-do-concorrente>, escreva a entrada no references/catalogo.md da skill, CRIANDO o arquivo se ele ainda não existir (num kit recém-instalado ele não existe, e isso é o esperado), e, só se o seu acervo for um repositório git seu, faça git add/commit/push nele. Nao havendo repositório, nada a fazer, e isso nao e erro), e depois use essa família nova; (b) uma chave do arsenal = use aquela peça/família como referência; (c) o completo é escolhido pela quantidade de bônus: a oferta tem 6; se o arranjo escolhido for de outra quantidade ou o concorrente tiver outra quantidade, use o arranjo de 6 mais próximo e registre no LEIA-ME. Monte em Mockups/ o pacote pronto para o Codex com: o mockup PRINCIPAL (com páginas reais de Entregavel/saida/ como anexo: as folhas do leque atrás da capa são A MERCADORIA, o tipo de página que o comprador está pagando para receber e que a referência do concorrente mostra no leque dela. Num kit de moldes são as folhas de molde, num banco de fichas são as fichas, num atlas são as pranchas. Quando o produto tem páginas em par (a folha de molde e a de como montar, a ficha e o gabarito), o leque leva as do PRIMEIRO tipo, nunca as de tutorial nem as de resultado pronto: o carrossel é que mostra o item montado, o mockup mostra o que vem dentro do PDF. Escolha 3 dessas, variadas entre si, entre as já geradas em Entregavel/saida/; a lista do carrossel de docs/08-entregavel.md NÃO decide esta escolha, porque ela é feita por outro critério (um kit de moldes já saiu com as folhas de COMO MONTAR no leque exatamente por seguir a lista do carrossel)), os 6 mockups de BÔNUS (formato por afinidade com o conteúdo de docs/04-bonus.md dentro da família escolhida; capa com o nome do bônus), o COMPLETO com 6 bônus (recebe as peças anteriores como anexo, por isso é o último; a ferramenta image_gen aceita NO MÁXIMO 5 anexos por chamada, então o prompt do completo anexa a referência do arranjo mais UMA prancha de contato montada por script com as 7 peças geradas lado a lado; escreva o script da prancha em src/mockups/prancha.py e deixe o PROMPT-CODEX mandar rodá-lo antes do 08). NENHUMA CAPA DE ORDER BUMP NESTE PACOTE: docs/05-bumps.md é a lista de candidatos (os do concorrente mais os 3 nossos), e a capa de cada bump sai no fluxo produzir-bumps, só dos que o operador marcar no painel. Nomes de saída IGUAIS aos slots da página em pagina/index.html (01-principal-960.webp vira saida/01-principal.png etc.). Ordem no PROMPT-CODEX: principal, bônus 1 a 6, completo. Fundo magenta para recorte onde a skill manda. Objetos de cena (relógio, régua, embalagem) não podem ter números legíveis. A FOLHA DEMONSTRATIVA MOSTRA O CONTEÚDO: todo bloco, campo, linha de tabela, item de lista e legenda de qualquer folha, ficha, card, página ou tela que apareça dentro da peça sai com o TEXTO REAL escrito e legível. Nunca desenhe no lugar do texto barra cinza, tarja, linha ondulada, risquinho, retângulo chapado, lorem ipsum, bloco vazio ou campo em branco, e nunca escreva no prompt que um elemento 'sai sem texto' quando não couber: se não cabe legível, aumente a folha na composição, mostre menos folhas ou mostre menos itens por bloco, com os que ficam escritos por extenso. Um rótulo de ícone pode ficar sem texto; conteúdo de folha, nunca. CAMPO DE PREENCHIMENTO PODE FICAR VAZIO, RÓTULO NÃO: numa ficha ou formulário, a célula que o comprador preenche à mão sai vazia, mas o rótulo dela, o cabeçalho da coluna, o título do bloco e todo texto impresso saem escritos e legíveis. Nunca descreva rótulo nem corpo de folha como 'traços de texto sem palavra formada', 'texto ilegível', 'escrita sugerida', 'apenas insinuado' ou 'sem palavra formada': isso é a forma natural de descrever papel em cena e apaga justamente a folha que é a mercadoria. Saem sem texto só o objeto 3D de cena (frasco, régua, embalagem, tela apagada), o ornamento vazio (retângulo de lombada, balão de fala, ícone de PDF, aba) e a anotação manuscrita. No completo, a caixa principal e a HEROÍNA: entra com a PROPORÇÃO ORIGINAL da imagem anexada, sem esticar nem alargar, ocupando de 45% a 55% da altura do quadro, e nenhum bonus passa de 60% da altura dela nem fica à frente dela; se nao couber, encolhe o bonus, nunca a principal. Rode o build do arsenal e confira que cada .txt está completo e cada anexo existe.",
+   "saida_esperada": [
+    "Mockups/PROMPT-CODEX.txt",
+    "Mockups/prompts"
+   ]
+  },
+  {
+   "nome": "pacote-depoimentos",
+   "tipo": "claude",
+   "max_turnos": 80,
+   "aviso": "montando o pacote de depoimentos",
+   "prompt": "Use a skill lote-imagens-codex, chamando a ugc-realista para cada cena: 3 fotos de DEPOIMENTO em 4:5, pessoas fictícias e não identificáveis, cada uma da persona aprovada (persona.md: três situações de vida diferentes entre as de quem_compra), segurando ou usando DUAS páginas reais do entregável na mesma cena (anexos copiados de Entregavel/saida/, um par diferente por cena, casando com o tema da cena): a folha que ENSINA A FAZER e a folha que É A MERCADORIA, as duas da MESMA peça (molde 11 com como montar 11, nunca duas de assuntos diferentes). Uma fica nas mãos, a outra aparece inteira na cena, apoiada na mesa, no colo, presa na parede ou encostada, e as duas saem legíveis. Se o produto não tiver páginas em par, duas páginas que se completem. Tudo no ambiente onde essa persona usa o material. Cada .txt fechado e autossuficiente, com a REGRA DE OURO (a folha reproduz o anexo fielmente). Pasta Depoimentos/ com prompts/ anexos/ saida/ PROMPT-CODEX.txt LEIA-ME.txt; saídas D01.png, D02.png, D03.png. Também escreva em Depoimentos/TEXTOS.md os 3 textos de depoimento correspondentes (nome fictício, cidade, ocupação, 2 a 3 frases na fala da persona), marcados como fictícios: o operador decide se entram na página. Grave também Depoimentos/depoimentos.json, que é o que entra na página automaticamente (bloco de depoimentos logo depois dos planos): {\"titulo\": título do bloco na voz da copy (ex.: 'VEJA O QUE AS OUTRAS MÃES ESTÃO DIZENDO', adaptado à persona), \"subtitulo\": uma linha, \"aviso\": \"\", \"itens\": [{\"foto\": \"D01.png\", \"nome\": \"Nome Sobrenome\", \"relacao\": \"ocupação, cidade\", \"fala\": \"2 a 3 frases, sem aspas\"}, ... 3 itens]}. Nenhum número inventado na fala (nem idade, nem prazo, nem valor).",
+   "saida_esperada": [
+    "Depoimentos/PROMPT-CODEX.txt",
+    "Depoimentos/TEXTOS.md",
+    "Depoimentos/depoimentos.json"
+   ]
+  },
+  {
+   "nome": "imagens-mockups-depoimentos",
+   "tipo": "codex",
+   "pastas": [
+    "Mockups",
+    "Depoimentos"
+   ],
+   "aviso": "gerando mockups e depoimentos no Codex (ao mesmo tempo)"
+  },
+  {
+   "nome": "conferir-imagens",
+   "tipo": "codex",
+   "pastas": [
+    "Entregavel",
+    "Mockups",
+    "Depoimentos"
+   ],
+   "conferir": true,
+   "aviso": "conferindo as imagens em lote e refazendo as reprovadas"
+  },
+  {
+   "nome": "montar-pagina",
+   "tipo": "claude",
+   "max_turnos": 80,
+   "aviso": "carregando mockups e amostras na página",
+   "prompt": "Carregue as imagens geradas na página. (1) Mockups/saida/: recorte o magenta com o motor do arsenal ($OFERTAS_DIR/ARSENAL - Mockups/motor/_tirar_magenta.py) onde houver fundo magenta, converta para webp com alfa preservado e grave em pagina/img/ com os nomes exatos dos slots (01-principal-960.webp, 02-bonus-1-<slug>-580.webp ... 07-bonus-6-<slug>-580.webp, 08-completo-final-560.webp, -860 e -960), redimensionando para a largura do nome. (2) Carrossel: as 10 páginas listadas em 'Carrossel' no docs/08-entregavel.md (Entregavel/saida/ tem 30; só essas 10 vão para o carrossel), converta para webp na largura das do template e grave em pagina/img/carrossel/ com os nomes que o HTML usa. (3) Confira: todo src do index.html existe, nenhum arquivo do template antigo sobrou em pagina/img/, nenhum mockup com fundo preto (alfa perdido), tamanho total de pagina/img/ e de cada imagem. Grave o relatório em pagina/IMAGENS.md.",
+   "saida_esperada": [
+    "pagina/IMAGENS.md"
+   ]
+  },
+  {
+   "nome": "conformar-montar-pagina",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "conferindo a página contra o template",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/conformar_pagina.py",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "entrega",
+   "tipo": "claude",
+   "max_turnos": 80,
+   "aviso": "fechando a entrega: página pronta para a sua verificação",
+   "prompt": "Escreva ENTREGA.md na raiz da oferta: o que foi produzido e onde (docs/, pagina/, Entregavel/ com as 30 páginas da primeira fase (10 delas no carrossel), Mockups/, Depoimentos/), contagens reais (conte os arquivos), o que fica para depois da verificação do operador (entregável completo e material dos bônus, que ele libera pelo painel), as pendências (pagina/PENDENCIAS.md, depoimentos a escolher, livro ISBN, os criativos, que são escritos e produzidos na aba Criativos do painel) e os números a conferir dos LEIA-ME. Sem inventar nada.",
+   "saida_esperada": [
+    "ENTREGA.md"
+   ]
+  }
+ ]
+}

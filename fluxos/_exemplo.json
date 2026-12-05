@@ -1,0 +1,30 @@
+{
+ "_nota": "EXEMPLO de fluxo (o fluxo real é definido amanhã). Mostra os 4 tipos de passo e a ordem obrigatória: todo texto antes de qualquer imagem; imagens de checkout e página antes do entregável grande.",
+ "nome": "_exemplo",
+ "avisar_passos": true,
+ "preambulo": "Você é o {agente}, trabalhando sozinho e sem perguntar nada a ninguém na oferta '{oferta}', cuja pasta é {oferta_dir} (trabalhe só dentro dela). Use as skills instaladas em ~/.claude/skills pelo nome. Regras da casa: copy sem travessão; nenhum número inventado em entregável; toda geração de imagem sai como pasta pronta para o Codex (skill pacote-codex), nunca prompt solto; não use API paga de nenhum provedor.",
+ "passos": [
+  {"nome": "modelagem", "tipo": "claude", "max_turnos": 80,
+   "prompt": "Modele a oferta a partir do concorrente {entrada[concorrente_url]}. Use as skills extrator-tabela-concepcao, seletor-pilares-modelagem e estruturador-oferta-mvt, nesta ordem, e grave o resultado completo em docs/concepcao-e-oferta.md. Observações do operador: {entrada[observacoes]}",
+   "saida_esperada": ["docs/concepcao-e-oferta.md"]},
+  {"nome": "bonus-e-bumps", "tipo": "claude", "max_turnos": 60,
+   "prompt": "Leia docs/concepcao-e-oferta.md. Com gerador-bonus-mvt, defina os bônus; os order bumps são os do checkout do concorrente (00-origem/checkout/_bumps.json), nenhum inventado. Grave os dois em docs/bonus-e-bumps.md.",
+   "saida_esperada": ["docs/bonus-e-bumps.md"]},
+  {"nome": "pagina-de-vendas", "tipo": "claude", "max_turnos": 80,
+   "prompt": "Leia docs/. Com a skill paginas-de-vendas, construa a página em pagina/index.html (imagens como placeholders nomeados).",
+   "saida_esperada": ["pagina/index.html"]},
+  {"nome": "pacote-mockups", "tipo": "claude", "max_turnos": 60,
+   "prompt": "Com arsenal-de-mockups e pacote-codex, monte a pasta Mockups/PT (prompts/, anexos/, saida/, PROMPT-CODEX.txt, LEIA-ME.txt) com principal, bônus e completo (capa de order bump não entra: sai no produzir-bumps, só dos escolhidos), nomes de saída iguais aos placeholders de pagina/index.html.",
+   "saida_esperada": ["Mockups/PT/PROMPT-CODEX.txt"]},
+  {"nome": "pacote-entregavel", "tipo": "claude", "max_turnos": 120,
+   "prompt": "Com a skill do entregável (entregaveis-vault para o estilo) e pacote-codex, escreva o motor .py do entregável principal em src/ e gere a pasta Entregavel/ pronta para o Codex.",
+   "saida_esperada": ["Entregavel/PROMPT-CODEX.txt"]},
+  {"nome": "imagens-mockups", "tipo": "codex", "pasta": "Mockups/PT"},
+  {"nome": "imagens-entregavel", "tipo": "codex", "pasta": "Entregavel"},
+  {"nome": "dados-editoriais", "tipo": "humano",
+   "pergunta": "Oferta {oferta}: preciso do ISBN e dos dados editoriais (autor, editora, cidade, ano) para montar o livro. Também a persona/nomes dos 3 depoimentos."},
+  {"nome": "livro", "tipo": "claude", "max_turnos": 40,
+   "prompt": "Monte o livro do entregável com as páginas de Entregavel/saida e estes dados editoriais: {respostas[dados-editoriais]}. Grave o PDF em Entregavel/livro/.",
+   "saida_esperada": ["Entregavel/livro"]}
+ ]
+}

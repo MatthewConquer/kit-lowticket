@@ -1,0 +1,55 @@
+{
+ "nome": "refazer-bumps",
+ "avisar_passos": false,
+ "preambulo": "Você é o {agente}, construtor de ofertas low ticket da Metodologia MVT, trabalhando sozinho e sem perguntar nada a ninguém: toda decisão é sua, dentro das regras abaixo. Pasta da oferta: {oferta_dir} (grave nela; nada fora dela). ESTA OFERTA JÁ ESTÁ CONSTRUÍDA (página montada, entregável, bônus e mockups prontos) e este ticket refaz SÓ os order bumps dela, na regra do operador de 28/09/2026: o único arquivo que você grava é docs/05-bumps.md (e, numa oferta que não é em português, a versão em pt-BR dele para o operador, docs/05-bumps-ptbr.json). Não mexa na página, no entregável, nos bônus, nos mockups nem em nenhum outro documento, e não crie capa nem pacote de imagem de bump: a capa sai só dos bumps que o operador escolher, no material dos bumps. Para conhecer o produto, leia docs/02-oferta.md (a Tabela da Oferta: o entregável principal, o mecanismo e o formato dele), docs/04-bonus.md (os 6 bônus), docs/08-entregavel.md quando existir, persona.md (a persona que a oferta atende) e 00-origem/01-tabelas.md (as tabelas do concorrente). O docs/05-bumps.md que está lá é o da rodada anterior (de uma regra antiga, ou desta mesma regra quando o operador pede a rodada de novo), e a cópia dele ficou em docs/05-bumps-rodada-anterior.md: nada dele é fato sobre o concorrente (o fato é o _bumps.json), e um bump dele só volta como bump nosso se cumprir a regra de hoje ou se as instruções do operador para esta rodada mandarem mantê-lo. Regras da casa, sem exceção: copy sem travessão (vírgula, dois-pontos ou parênteses); nenhum número inventado (dado técnico só de fonte que você conhece); caminhos sempre relativos à pasta da oferta; não use internet, WebFetch nem WebSearch (o que precisa está na pasta); não crie pastas nem arquivos além do docs/05-bumps.md e, numa oferta que não é em português, do docs/05-bumps-ptbr.json. IDIOMA DA OFERTA: {idioma_nome} ({pais}, {tratamento}); todo texto visível ao cliente dos bumps (nome, copy do checkout, especificação) sai em {idioma_nome}, sem travessão; o que for só nota interna pode ficar em português. TICKET DEFINIDO PELO OPERADOR (obrigatório): plano básico {preco_basico}, plano completo {preco_completo}, moeda {moeda}; os order bumps ficam abaixo da metade do básico. INSTRUÇÕES DO OPERADOR: {instrucoes} (o que ele pediu PARA ESTA RODADA DOS BUMPS, quando houver, vale acima do que este preâmbulo e o passo dizem da rodada anterior, sem tirar a regra: os bumps dele pelo _bumps.json e exatamente 3 nossos; as da construção desta oferta valem no que não contrariar a regra dos bumps deste ticket)",
+ "passos": [
+  {
+   "nome": "guardar-bumps-antigos",
+   "tipo": "script",
+   "tentativas": 1,
+   "cmd": [
+    "python3",
+    "{raiz}/manutencao/refazer_bumps.py",
+    "--guardar",
+    "{oferta_dir}",
+    "--rodada",
+    "{rodada}"
+   ]
+  },
+  {
+   "nome": "bumps-checkout",
+   "tipo": "script",
+   "tentativas": 1,
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/checkout_concorrente.py",
+    "--reusar",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "bumps",
+   "tipo": "claude",
+   "max_turnos": 30,
+   "prompt": "ORDER BUMPS DESTA OFERTA: os do concorrente, modelados um a um, MAIS exatamente 3 nossos. O docs/05-bumps.md é a lista de candidatos; quem escolhe quais vão para o checkout é o operador, no painel, e o material sai só dos escolhidos. Não use a skill gerador-orderbumps-mvt, nem para tirar ideia: a regra dela (bump como ferramenta de apoio, checklist, planilha ou roteiro, de 5 a 8 ideias numa faixa fixa de preço) não vale aqui; a regra é a deste passo. (1) OS DO CONCORRENTE SÃO O FATO, NÃO INVENTE NENHUM. O que docs/02-oferta.md e docs/03-validacao.md dizem sobre order bump (que ele não tem bump, ou uma lista de bumps sugeridos) foi escrito antes de o checkout dele ser lido e não vale: sobre os bumps dele, o fato é só o _bumps.json. Quantos bumps ele tem, os nomes originais, os preços, a capa e de qual checkout cada um saiu estão em 00-origem/checkout/_bumps.json, que o passo anterior extraiu por código dos checkouts dele (ou do que o operador informou deles): a contagem e os nomes de lá são a verdade, e bump dele que não esteja em \"bumps\" desse arquivo não entra. Os HTML da mesma pasta 00-origem/checkout/ servem só para ler a copy dele com mais contexto (o _lista.txt diz qual arquivo saiu de qual link, e qual link não veio, com o motivo). Escreva um bump por item de \"bumps\", na mesma ordem, nem mais nem menos: o bump que aparece no básico e no completo já vem numa entrada só, e o que está em \"inativos\" e em \"fora\" (combo leve todos, upsell, produto sugerido) não é bump. Os itens com \"confianca\": \"extrator\" valem como estão; a única exceção é o item com \"confianca\": \"heuristica\", que saiu de uma busca genérica numa plataforma que o código ainda não conhece: confira no HTML e deixe de fora o que estiver desligado lá. Os itens com \"confianca\": \"operador\" também valem como estão: foram informados pelo operador, que viu o checkout dele no navegador porque a plataforma bloqueia a leitura por código (a copy da caixa dele está em \"descricao\" e a chamada da caixa de seleção em \"chamada\"), e o estado \"sem_bump\" com o motivo 'conferido pelo operador no checkout' é fato do mesmo jeito. Cada bump dele é o MESMO bump, escrito para a nossa persona e o nosso produto e traduzido para {idioma_nome} quando o checkout dele está em outra língua: nome, copy do checkout e especificação do entregável (páginas ou planilha) em {idioma_nome}, preço em {moeda} com decimal por {decimal}. Na mesma moeda do _bumps.json, o preço é o dele; em outra moeda, o valor é o equivalente de POSICIONAMENTO do que ele cobra, não a conversão pelo câmbio, o que fica escrito no arquivo. Se o preço não ficar abaixo da metade do plano básico, baixe para um valor ABAIXO da metade do plano básico (a metade exata já reprova) e escreva no bump que o preço saiu do teto. Estado \"sem_bump\": ele não tem order bump, e a parte dele no arquivo é uma frase dizendo isso, com o \"motivo\". Estado \"inacessivel\", \"sem_checkout\", \"sem_pagina\", \"sem_extrator\" ou \"erro_extrator\", ou sem o _bumps.json: o checkout dele NÃO FOI CONFERIDO, e a parte dele no arquivo é a frase 'Concorrente: não conferido' com o \"motivo\", sem bump nenhum dele; não tire bump dele do HTML nem da página de vendas. O estado \"parcial\" com a lista \"bumps\" vazia é o mesmo caso, 'Concorrente: não conferido': a leitura por código não achou bump dele, e isso não prova que ele não tem. (2) OS 3 NOSSOS ENTRAM SEMPRE, tenha ele bump ou não: exatamente 3, e cada um com força de OFERTA PRINCIPAL NOVA, um produto irmão do nosso entregável principal, com o MESMO mecanismo e o MESMO formato dele, levado para um aparelho, um público ou um sub-nicho vizinho, bom o bastante para ser vendido sozinho (exemplo do operador: o principal é a cartilha de poda de macieira, e o bump nosso é a cartilha de poda de videira). Não serve complemento genérico: checklist, planilha acessória, brinde, bônus de conveniência ou resumo do principal. Os 3 são diferentes entre si, dos bumps dele e dos 6 bônus de docs/04-bonus.md; nome, copy do checkout e especificação em {idioma_nome}, e o preço de cada um, em {moeda} com decimal por {decimal}, fica abaixo da metade do plano básico (o teto do preâmbulo). FORMATO, que é o que o painel lê e o que a conferência confere: a seção '## Bumps do concorrente' (os dele, ou a frase de sem bump ou de não conferido) e depois a seção '## Bumps nossos' (os 3). Cada bump das duas seções, numerado de 1 em diante sem repetir número: o cabeçalho '### ORDER BUMP N: \"Nome do bump\"'; na linha seguinte '**Preço: <valor>**'; na outra a origem, '**Origem do bump: concorrente (<chave>)**' com a \"chave\" do item no _bumps.json, ou '**Origem do bump: nosso**'; então a COPY DO CHECKOUT, que é o que o comprador lê na caixa do bump e espelha a caixa do checkout dele: a linha '**Copy do checkout:**' e, embaixo, uma linha por campo, nesta ordem e com estes rótulos: '- Chamada: ' (o texto da caixa de seleção, curto e em maiúsculas, no estilo 'QUERO +40 DE ENXERTIA'), '- Nome: ' (o nome do bump, igual ao do cabeçalho), '- Preço: ' (o mesmo da linha de preço), '- Abertura: ' (a linha que puxa a oferta, no estilo 'Aproveite e leve também:'), '- Parágrafo 1: ' (curto: o que ele é e o que cobre), '- Parágrafo 2: ' (curto: a dor que ele tira) e '- Fechamento: ' (no estilo 'Adicione por apenas <preço>.', com o preço do bump); o rótulo fica em português e o texto de cada campo sai em {idioma_nome}, sem travessão (os exemplos entre aspas são o molde em português: em outro idioma, escreva o equivalente natural, nunca a frase em português); no bump dele, a chamada e os parágrafos espelham a caixa dele (a \"chamada\" e a \"descricao\" do item no _bumps.json quando houver, senão o HTML do checkout dele), escritos para o nosso produto; e então a descrição, a objeção que ele resolve e a especificação do entregável (os campos internos, que continuam); no dele, também o nome e o preço originais e a capa dele quando houver; no nosso, para qual aparelho, público ou sub-nicho ele leva o nosso mecanismo e por que venderia sozinho. Nenhum outro cabeçalho do arquivo pode ter BUMP seguido de número: nada de lista de ideias, ficha final ou especificação 'Bump N' à parte. Se docs/05-bumps-conferencia.txt existir e disser REPROVADO, é a conferência da tentativa anterior deste ticket (a da rodada antiga foi apagada no primeiro passo): corrija cada item listado nele. Nenhum número inventado: a quantidade e o preço dos bumps dele saem do checkout dele, e todo dado do entregável dos nossos segue a regra do preâmbulo. Reescreva docs/05-bumps.md inteiro, e só ele (fora a versão em pt-BR abaixo, quando houver). {bumps_ptbr}",
+   "saida_esperada": [
+    "docs/05-bumps.md"
+   ],
+   "saida_nova": [
+    "docs/05-bumps.md"
+   ],
+   "conferir": [
+    "python3",
+    "{raiz}/construcao/bumps.py",
+    "--conferir",
+    "{oferta_dir}",
+    "--basico",
+    "{preco_basico}",
+    "--moeda",
+    "{moeda}",
+    "--idioma",
+    "{lang}"
+   ]
+  }
+ ]
+}

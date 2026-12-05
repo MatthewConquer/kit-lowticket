@@ -1,0 +1,14 @@
+{
+ "_doc": "Inventário dos entregáveis desta operação. tipo: 'prompts' (pasta de .txt, um por página) ou 'py' (motor com PAGINAS). modo: 'aspas' (conteúdo entre aspas, cards/mapas) ou 'linhas' (rótulo: valor, fichas). destino: pasta ES que o orquestrador cria. O status é atualizado pelo orquestrador.",
+ "_exemplo": {
+  "exemplo-de-entregavel": {
+   "nome": "Nome do seu entregavel (100 cards)",
+   "tipo": "prompts",
+   "modo": "aspas",
+   "origem": "$OFERTAS_DIR/<SUA-OFERTA>/prompts",
+   "refs": "$OFERTAS_DIR/<SUA-OFERTA>/refs",
+   "destino": "$OFERTAS_DIR/<SUA-OFERTA>-<IDIOMA>",
+   "status": "nao iniciado"
+  }
+ }
+}

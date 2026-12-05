@@ -1,0 +1,55 @@
+{
+ "nome": "completar-entregavel",
+ "avisar_passos": false,
+ "preambulo": "Você é o {agente}, construtor de ofertas low ticket da Metodologia MVT, trabalhando sozinho e sem perguntar nada a ninguém: toda decisão é sua, dentro das regras abaixo. Pasta da oferta: {oferta_dir} (grave tudo nela; nada fora dela). Já existem nela: 00-origem/ (01-tabelas.md com as duas tabelas extraídas da página do concorrente, 02-triagem.md, 03-modelagens.md, pagina.txt com a copy inteira da página do concorrente, imagens.txt), persona.md e persona.json (a persona Tier A que o operador aprovou; é ela que a oferta atende), ORIGEM.md (URL, status na fonte do garimpo e textos dos anúncios do concorrente). Método: modelagem por Comunicação, mecanismo e formato do concorrente mantidos, persona trocada pela aprovada. Skills instaladas em ~/.claude/skills; invoque cada uma pelo nome quando o passo pedir. Regras da casa, sem exceção: copy sem travessão (vírgula, dois-pontos ou parênteses); nenhum número inventado em entregável (dado técnico só de fonte que você conhece, e todo número que não veio da tabela do concorrente vai listado no LEIA-ME); toda geração de imagem sai como pasta pronta para o Codex pela skill pacote-codex (prompts/ anexos/ saida/ PROMPT-CODEX.txt LEIA-ME.txt, cabeçalho de 5 linhas, nome de saída igual ao que a página usa), nunca prompt solto; caminhos sempre relativos à pasta da oferta ou via variável OFERTAS_DIR, nunca C:\\Users; não use internet, WebFetch nem WebSearch (o que precisa está na pasta e nas skills); não crie pastas nem arquivos além dos pedidos em cada passo; quando um passo terminar, o arquivo de saída esperado tem que existir. Se ORIGEM.md desta oferta disser 'Modo: latam', a oferta é LATAM: todo texto de entregável, bônus e capas em espanhol (México), decimal por ponto, sem palavra em português, no estilo já registrado em docs/07-estilo.md.",
+ "passos": [
+  {
+   "nome": "escrever-restante",
+   "tipo": "claude",
+   "max_turnos": 150,
+   "timeout": 14400,
+   "aviso": "escrevendo as páginas restantes do entregável",
+   "prompt": "O operador verificou a página e liberou o ENTREGÁVEL COMPLETO. O índice está em docs/08-entregavel.md (ou docs/07-entregavel.md nas ofertas antigas) e as páginas já escritas em src/entregavel/conteudo.py. Se conteudo.py já tem todas as páginas do índice, não reescreva nada: só rode o build. Senão, acrescente ao conteudo.py TODAS as páginas que faltam, com a mesma estrutura de blocos, o mesmo estilo e a mesma numeração do índice, sem alterar as páginas já escritas (30 nas ofertas novas, 10 nas antigas; os prompts delas precisam continuar idênticos, porque as imagens já existem). Nenhum número inventado (regra do LEIA-ME). Rode python3 src/entregavel/build.py e confira: número de prompts igual ao índice, os prompts das páginas já geradas byte a byte iguais aos anteriores, nenhum placeholder. Atualize docs/08-entregavel.md com a contagem final. REGRA DE NOME DE SAÍDA: toda página do entregável salva DIRETO em Entregavel/saida/NNN-slug.png (numeração de 3 dígitos do produto final); nunca em subpastas (nada de saida/carrossel/ ou saida/libro/), porque o painel, o carrossel da página e o PDF leem Entregavel/saida/.",
+   "saida_esperada": [
+    "Entregavel/PROMPT-CODEX.txt"
+   ]
+  },
+  {
+   "nome": "imagens-entregavel",
+   "tipo": "codex",
+   "pasta": "Entregavel",
+   "timeout": 28800,
+   "aviso": "gerando o entregável completo no Codex (dorme quando a barra acaba)"
+  },
+  {
+   "nome": "conferir-entregavel",
+   "tipo": "codex",
+   "pasta": "Entregavel",
+   "conferir": true,
+   "timeout": 14400,
+   "aviso": "conferindo o entregável em lote e refazendo as reprovadas"
+  },
+  {
+   "nome": "gerar-pdfs",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "montando os PDFs",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/gerar_pdfs.py",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "entrega",
+   "tipo": "claude",
+   "max_turnos": 80,
+   "aviso": "entregável completo: fechando",
+   "prompt": "Atualize ENTREGA.md: o entregável completo foi gerado; conte os arquivos reais em Entregavel/saida/ contra o índice, liste faltas de _falhas.txt se houver, e mantenha as demais seções. Sem inventar nada.",
+   "saida_esperada": [
+    "ENTREGA.md"
+   ],
+   "saida_nova": true
+  }
+ ]
+}

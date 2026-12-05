@@ -1,0 +1,1001 @@
+{
+ "versao_formato": 1,
+ "criativo": "Criativos/01-exemplo-poda-de-fruteiras",
+ "derivado_de": {
+  "timeline": "timeline.json",
+  "meta": "meta.json",
+  "transcricao": "transcricao.json",
+  "quando": "2026-01-15 10:00",
+  "editado": false,
+  "legenda_divergente": false,
+  "legenda_divergencia": ""
+ },
+ "tela": {
+  "largura": 1080,
+  "altura": 1920,
+  "fps": 30
+ },
+ "programa": {
+  "duracao": 74.32,
+  "narracao": 74.17,
+  "hook_fim": 4.61
+ },
+ "trilhas": [
+  {
+   "id": "v1",
+   "tipo": "video",
+   "ordem": 0,
+   "clipes": [
+    {
+     "id": "c01",
+     "t": 0.0,
+     "dur": 4.7,
+     "palavra_de": 0,
+     "palavra_ate": 16,
+     "origem": {
+      "tipo": "take",
+      "arquivo": "take-01.mov",
+      "dur_fonte": 18.34,
+      "largura": 1080,
+      "altura": 1920,
+      "hdr": false,
+      "mostra": "Varias fichas A4 do material espalhadas sobre a bancada, com a capa impressa por cima.",
+      "leitura": "Capa: \"FICHARIO DE CAMPO\"; \"+90\"; \"FICHAS DE PODA DE FRUTEIRAS\"; \"ORGANIZADAS POR ESPECIE\"; \"Citros, manga e abacate, no celular e na bancada\".",
+      "descartado": "Trecho do meio do take tremido, com o texto das fichas duplicado e ilegivel."
+     },
+     "fonte_de": 3.76,
+     "proxy": "_proxy/clip_01.mp4"
+    },
+    {
+     "id": "c02",
+     "t": 4.7,
+     "dur": 6.48,
+     "palavra_de": 16,
+     "palavra_ate": 31,
+     "origem": {
+      "tipo": "take",
+      "arquivo": "take-02.mov",
+      "dur_fonte": 21.94,
+      "largura": 1080,
+      "altura": 1920,
+      "hdr": false,
+      "mostra": "Fichas soltas na parede, folheadas com a mao: o guia de uso, uma ficha de poda completa e a folha de rosto.",
+      "leitura": "Ficha 002: \"90 PODAS - CITROS E FRUTEIRAS DE CAROCO\"; \"GUIA INICIAL DE USO\"; \"COMO USAR ESTE MATERIAL\"; \"Leia uma vez e depois use sempre igual, com a ficha ao lado da arvore\".",
+      "descartado": null
+     },
+     "fonte_de": 5.18,
+     "proxy": "_proxy/clip_02.mp4"
+    },
+    {
+     "id": "c03",
+     "t": 11.18,
+     "dur": 5.12,
+     "palavra_de": 31,
+     "palavra_ate": 45,
+     "origem": {
+      "tipo": "take",
+      "arquivo": "take-03.mov",
+      "dur_fonte": 17.86,
+      "largura": 1080,
+      "altura": 1920,
+      "hdr": false,
+      "mostra": "Mao apontando a tabela de epoca de poda na ficha, com a tesoura de poda ao lado.",
+      "leitura": "Ficha 014: \"QUANDO PODAR\"; coluna \"ESPECIE\"; coluna \"MES\"; coluna \"O QUE CORTAR\".",
+      "descartado": null
+     },
+     "fonte_de": 4.1,
+     "proxy": "_proxy/clip_03.mp4"
+    },
+    {
+     "id": "c04",
+     "t": 16.3,
+     "dur": 5.76,
+     "palavra_de": 45,
+     "palavra_ate": 62,
+     "origem": {
+      "tipo": "take",
+      "arquivo": "take-04.mov",
+      "dur_fonte": 19.78,
+      "largura": 1080,
+      "altura": 1920,
+      "hdr": false,
+      "mostra": "Plano fechado no galho, a tesoura encostada no ponto do corte.",
+      "leitura": null,
+      "descartado": null
+     },
+     "fonte_de": 4.61,
+     "proxy": "_proxy/clip_04.mp4"
+    },
+    {
+     "id": "c05",
+     "t": 22.06,
+     "dur": 6.04,
+     "palavra_de": 62,
+     "palavra_ate": 78,
+     "origem": {
+      "tipo": "take",
+      "arquivo": "take-05.mov",
+      "dur_fonte": 20.62,
+      "largura": 1080,
+      "altura": 1920,
+      "hdr": false,
+      "mostra": "A ficha apoiada no tronco, com o desenho do corte em tres passos virado para a camera.",
+      "leitura": "Ficha 031: \"O CORTE EM TRES PASSOS\"; \"1 ALIVIAR\"; \"2 CORTAR\"; \"3 ACABAR NO COLAR\".",
+      "descartado": null
+     },
+     "fonte_de": 4.83,
+     "proxy": "_proxy/clip_05.mp4"
+    },
+    {
+     "id": "c06",
+     "t": 28.1,
+     "dur": 5.38,
+     "palavra_de": 78,
+     "palavra_ate": 93,
+     "origem": {
+      "tipo": "take",
+      "arquivo": "take-06.mov",
+      "dur_fonte": 18.64,
+      "largura": 1080,
+      "altura": 1920,
+      "hdr": false,
+      "mostra": "Celular na mao mostrando a mesma ficha em tela, ao lado da arvore.",
+      "leitura": null,
+      "descartado": "Reflexo da janela cobrindo metade da tela do celular no meio do take."
+     },
+     "fonte_de": 4.3,
+     "proxy": "_proxy/clip_06.mp4"
+    },
+    {
+     "id": "c07",
+     "t": 33.48,
+     "dur": 6.21,
+     "palavra_de": 93,
+     "palavra_ate": 111,
+     "origem": {
+      "tipo": "take",
+      "arquivo": "take-07.mov",
+      "dur_fonte": 21.13,
+      "largura": 1080,
+      "altura": 1920,
+      "hdr": false,
+      "mostra": "Antes e depois da copa, em dois quadros lado a lado.",
+      "leitura": null,
+      "descartado": null
+     },
+     "fonte_de": 4.97,
+     "proxy": "_proxy/clip_07.mp4"
+    },
+    {
+     "id": "c08",
+     "t": 39.69,
+     "dur": 5.84,
+     "palavra_de": 111,
+     "palavra_ate": 127,
+     "origem": {
+      "tipo": "take",
+      "arquivo": "take-08.mov",
+      "dur_fonte": 20.02,
+      "largura": 1080,
+      "altura": 1920,
+      "hdr": false,
+      "mostra": "Tres fichas de especie diferente abertas em leque sobre a bancada.",
+      "leitura": "Fichas 044, 058 e 072: \"MANGA\"; \"ABACATE\"; \"GOIABA\".",
+      "descartado": null
+     },
+     "fonte_de": 4.67,
+     "proxy": "_proxy/clip_08.mp4"
+    },
+    {
+     "id": "c09",
+     "t": 45.53,
+     "dur": 4.96,
+     "palavra_de": 127,
+     "palavra_ate": 140,
+     "origem": {
+      "tipo": "take",
+      "arquivo": "take-09.mov",
+      "dur_fonte": 17.38,
+      "largura": 1080,
+      "altura": 1920,
+      "hdr": false,
+      "mostra": "Mao marcando com lapis o campo de anotacao no pe da ficha.",
+      "leitura": "Rodape da ficha: \"O QUE EU FIZ NESTA ARVORE\"; \"DATA\"; \"O QUE CORTEI\"; \"COMO ELA RESPONDEU\".",
+      "descartado": null
+     },
+     "fonte_de": 3.97,
+     "proxy": "_proxy/clip_09.mp4"
+    },
+    {
+     "id": "c10",
+     "t": 50.49,
+     "dur": 6.33,
+     "palavra_de": 140,
+     "palavra_ate": 157,
+     "origem": {
+      "tipo": "take",
+      "arquivo": "take-10.mov",
+      "dur_fonte": 21.49,
+      "largura": 1080,
+      "altura": 1920,
+      "hdr": false,
+      "mostra": "Pilha das 90 fichas com elastico, erguida contra a luz da janela.",
+      "leitura": null,
+      "descartado": "O elastico sai de quadro e a pilha desmonta nos ultimos tres segundos."
+     },
+     "fonte_de": 5.06,
+     "proxy": "_proxy/clip_10.mp4"
+    },
+    {
+     "id": "c11",
+     "t": 56.82,
+     "dur": 5.45,
+     "palavra_de": 157,
+     "palavra_ate": 172,
+     "origem": {
+      "tipo": "take",
+      "arquivo": "take-11.mov",
+      "dur_fonte": 18.85,
+      "largura": 1080,
+      "altura": 1920,
+      "hdr": false,
+      "mostra": "A caixa do material fechada sobre a bancada, com o celular encostado nela.",
+      "leitura": null,
+      "descartado": null
+     },
+     "fonte_de": 4.36,
+     "proxy": "_proxy/clip_11.mp4"
+    },
+    {
+     "id": "c12",
+     "t": 62.27,
+     "dur": 6.17,
+     "palavra_de": 172,
+     "palavra_ate": 188,
+     "origem": {
+      "tipo": "take",
+      "arquivo": "take-12.mov",
+      "dur_fonte": 21.01,
+      "largura": 1080,
+      "altura": 1920,
+      "hdr": false,
+      "mostra": "Plano aberto do pomar ao fim da tarde, com a bancada de trabalho no primeiro plano.",
+      "leitura": null,
+      "descartado": null
+     },
+     "fonte_de": 4.94,
+     "proxy": "_proxy/clip_12.mp4"
+    },
+    {
+     "id": "c13",
+     "t": 68.44,
+     "dur": 5.88,
+     "palavra_de": 188,
+     "palavra_ate": 207,
+     "origem": {
+      "tipo": "take",
+      "arquivo": "take-13.mov",
+      "dur_fonte": 20.14,
+      "largura": 1080,
+      "altura": 1920,
+      "hdr": false,
+      "mostra": "Capa e as tres fichas de bonus em leque, ultimo quadro do programa.",
+      "leitura": "Capa dos bonus: \"CALENDARIO DE PODA\"; \"TABELA DE FERRAMENTA E CORTE\"; \"O QUE NAO PODAR NUNCA\".",
+      "descartado": "Mao do operador entrando em quadro no fim, antes do corte."
+     },
+     "fonte_de": 4.7,
+     "proxy": "_proxy/clip_13.mp4"
+    }
+   ],
+   "transicoes": [
+    {
+     "entre": [
+      "c01",
+      "c02"
+     ],
+     "tipo": "blur",
+     "sigma": 10,
+     "dur": 0.2
+    },
+    {
+     "entre": [
+      "c02",
+      "c03"
+     ],
+     "tipo": "blur",
+     "sigma": 10,
+     "dur": 0.2
+    },
+    {
+     "entre": [
+      "c03",
+      "c04"
+     ],
+     "tipo": "blur",
+     "sigma": 10,
+     "dur": 0.2
+    },
+    {
+     "entre": [
+      "c04",
+      "c05"
+     ],
+     "tipo": "blur",
+     "sigma": 10,
+     "dur": 0.2
+    },
+    {
+     "entre": [
+      "c05",
+      "c06"
+     ],
+     "tipo": "blur",
+     "sigma": 10,
+     "dur": 0.2
+    },
+    {
+     "entre": [
+      "c06",
+      "c07"
+     ],
+     "tipo": "blur",
+     "sigma": 10,
+     "dur": 0.2
+    },
+    {
+     "entre": [
+      "c07",
+      "c08"
+     ],
+     "tipo": "blur",
+     "sigma": 10,
+     "dur": 0.2
+    },
+    {
+     "entre": [
+      "c08",
+      "c09"
+     ],
+     "tipo": "blur",
+     "sigma": 10,
+     "dur": 0.2
+    },
+    {
+     "entre": [
+      "c09",
+      "c10"
+     ],
+     "tipo": "blur",
+     "sigma": 10,
+     "dur": 0.2
+    },
+    {
+     "entre": [
+      "c10",
+      "c11"
+     ],
+     "tipo": "blur",
+     "sigma": 10,
+     "dur": 0.2
+    },
+    {
+     "entre": [
+      "c11",
+      "c12"
+     ],
+     "tipo": "blur",
+     "sigma": 10,
+     "dur": 0.2
+    },
+    {
+     "entre": [
+      "c12",
+      "c13"
+     ],
+     "tipo": "blur",
+     "sigma": 10,
+     "dur": 0.2
+    }
+   ],
+   "marcadores": [],
+   "saida": {
+    "prolongar_ultimo_quadro": 2.0,
+    "fade_out": {
+     "em": 73.62,
+     "dur": 0.4
+    }
+   }
+  },
+  {
+   "id": "a1",
+   "tipo": "audio",
+   "ordem": 1,
+   "papel": "narracao",
+   "clipes": [
+    {
+     "id": "a01",
+     "t": 0.0,
+     "dur": 74.17,
+     "origem": {
+      "tipo": "arquivo",
+      "arquivo": "narracao_limpa.wav",
+      "dur_fonte": 74.17,
+      "base_1x": "narracao_limpa-1x.wav",
+      "velocidade": 1.1
+     },
+     "fonte_de": 0.0,
+     "ganho": 1.0,
+     "proxy": "_proxy/narracao.m4a"
+    }
+   ],
+   "tratamento": {
+    "highpass": 75,
+    "lowpass": 15500,
+    "volume": 1.08,
+    "limiter": 0.9
+   }
+  },
+  {
+   "id": "l1",
+   "tipo": "legenda",
+   "ordem": 2,
+   "modo": "derivada",
+   "fonte": {
+    "transcricao": "transcricao.json",
+    "grafia": "copy.txt",
+    "chaves": "chaves.txt"
+   },
+   "estilo": {
+    "modelo": "redonda",
+    "fonte_tipografica": "Montserrat",
+    "tamanho": 64,
+    "posicao": null,
+    "tamanho_pct": 100,
+    "caixa": null,
+    "destaque": {
+     "modo": "alternar",
+     "cores": [
+      "#ffe500",
+      "#00f0e8",
+      "#ff7a0a"
+     ]
+    },
+    "cor_texto": null,
+    "cor_contorno": null,
+    "cor_sombra": null,
+    "cor_marca": null
+   },
+   "blocos": [
+    {
+     "id": "b01",
+     "t": 0.0,
+     "dur": 1.39,
+     "texto": "Olha esse caso: a",
+     "palavras": [
+      0,
+      4
+     ]
+    },
+    {
+     "id": "b02",
+     "t": 1.43,
+     "dur": 1.39,
+     "texto": "fruteira nao deu nada",
+     "palavras": [
+      4,
+      8
+     ]
+    },
+    {
+     "id": "b03",
+     "t": 2.86,
+     "dur": 1.39,
+     "texto": "no ano, e o",
+     "palavras": [
+      8,
+      12
+     ]
+    },
+    {
+     "id": "b04",
+     "t": 4.29,
+     "dur": 1.39,
+     "texto": "galho nem sinal deu",
+     "palavras": [
+      12,
+      16
+     ]
+    },
+    {
+     "id": "b05",
+     "t": 5.72,
+     "dur": 1.39,
+     "texto": "de flor. Nao e",
+     "palavras": [
+      16,
+      20
+     ]
+    },
+    {
+     "id": "b06",
+     "t": 7.15,
+     "dur": 1.39,
+     "texto": "falta de adubo, nao",
+     "palavras": [
+      20,
+      24
+     ]
+    },
+    {
+     "id": "b07",
+     "t": 8.58,
+     "dur": 1.39,
+     "texto": "e falta de agua,",
+     "palavras": [
+      24,
+      28
+     ]
+    },
+    {
+     "id": "b08",
+     "t": 10.01,
+     "dur": 1.39,
+     "texto": "nao e praga nenhuma.",
+     "palavras": [
+      28,
+      32
+     ]
+    },
+    {
+     "id": "b09",
+     "t": 11.44,
+     "dur": 1.39,
+     "texto": "E poda feita na",
+     "palavras": [
+      32,
+      36
+     ]
+    },
+    {
+     "id": "b10",
+     "t": 12.87,
+     "dur": 1.39,
+     "texto": "hora errada, ou poda",
+     "palavras": [
+      36,
+      40
+     ]
+    },
+    {
+     "id": "b11",
+     "t": 14.3,
+     "dur": 1.39,
+     "texto": "que ninguem fez. Eu",
+     "palavras": [
+      40,
+      44
+     ]
+    },
+    {
+     "id": "b12",
+     "t": 15.73,
+     "dur": 1.39,
+     "texto": "passei dois anos anotando,",
+     "palavras": [
+      44,
+      48
+     ]
+    },
+    {
+     "id": "b13",
+     "t": 17.16,
+     "dur": 1.39,
+     "texto": "pe por pe, o",
+     "palavras": [
+      48,
+      52
+     ]
+    },
+    {
+     "id": "b14",
+     "t": 18.59,
+     "dur": 1.39,
+     "texto": "que cada especie pede,",
+     "palavras": [
+      52,
+      56
+     ]
+    },
+    {
+     "id": "b15",
+     "t": 20.02,
+     "dur": 1.39,
+     "texto": "e montei noventa fichas",
+     "palavras": [
+      56,
+      60
+     ]
+    },
+    {
+     "id": "b16",
+     "t": 21.45,
+     "dur": 1.39,
+     "texto": "de poda de fruteira.",
+     "palavras": [
+      60,
+      64
+     ]
+    },
+    {
+     "id": "b17",
+     "t": 22.88,
+     "dur": 1.39,
+     "texto": "Uma ficha por especie,",
+     "palavras": [
+      64,
+      68
+     ]
+    },
+    {
+     "id": "b18",
+     "t": 24.31,
+     "dur": 1.39,
+     "texto": "e dentro dela tres",
+     "palavras": [
+      68,
+      72
+     ]
+    },
+    {
+     "id": "b19",
+     "t": 25.74,
+     "dur": 1.39,
+     "texto": "coisas so: o mes",
+     "palavras": [
+      72,
+      76
+     ]
+    },
+    {
+     "id": "b20",
+     "t": 27.17,
+     "dur": 1.39,
+     "texto": "em que se corta,",
+     "palavras": [
+      76,
+      80
+     ]
+    },
+    {
+     "id": "b21",
+     "t": 28.6,
+     "dur": 1.39,
+     "texto": "o galho que se",
+     "palavras": [
+      80,
+      84
+     ]
+    },
+    {
+     "id": "b22",
+     "t": 30.03,
+     "dur": 1.39,
+     "texto": "corta, e o corte",
+     "palavras": [
+      84,
+      88
+     ]
+    },
+    {
+     "id": "b23",
+     "t": 31.46,
+     "dur": 1.39,
+     "texto": "em tres passos, desenhado.",
+     "palavras": [
+      88,
+      92
+     ]
+    },
+    {
+     "id": "b24",
+     "t": 32.89,
+     "dur": 1.39,
+     "texto": "Voce imprime a ficha,",
+     "palavras": [
+      92,
+      96
+     ]
+    },
+    {
+     "id": "b25",
+     "t": 34.32,
+     "dur": 1.39,
+     "texto": "leva ela para o",
+     "palavras": [
+      96,
+      100
+     ]
+    },
+    {
+     "id": "b26",
+     "t": 35.75,
+     "dur": 1.39,
+     "texto": "pe da arvore, corta",
+     "palavras": [
+      100,
+      104
+     ]
+    },
+    {
+     "id": "b27",
+     "t": 37.18,
+     "dur": 1.39,
+     "texto": "o que ela manda,",
+     "palavras": [
+      104,
+      108
+     ]
+    },
+    {
+     "id": "b28",
+     "t": 38.61,
+     "dur": 1.39,
+     "texto": "e anota no rodape",
+     "palavras": [
+      108,
+      112
+     ]
+    },
+    {
+     "id": "b29",
+     "t": 40.04,
+     "dur": 1.39,
+     "texto": "o que fez e",
+     "palavras": [
+      112,
+      116
+     ]
+    },
+    {
+     "id": "b30",
+     "t": 41.47,
+     "dur": 1.39,
+     "texto": "a data. No ano",
+     "palavras": [
+      116,
+      120
+     ]
+    },
+    {
+     "id": "b31",
+     "t": 42.9,
+     "dur": 1.39,
+     "texto": "seguinte voce abre a",
+     "palavras": [
+      120,
+      124
+     ]
+    },
+    {
+     "id": "b32",
+     "t": 44.33,
+     "dur": 1.39,
+     "texto": "mesma ficha e compara",
+     "palavras": [
+      124,
+      128
+     ]
+    },
+    {
+     "id": "b33",
+     "t": 45.76,
+     "dur": 1.39,
+     "texto": "a resposta da arvore",
+     "palavras": [
+      128,
+      132
+     ]
+    },
+    {
+     "id": "b34",
+     "t": 47.19,
+     "dur": 1.39,
+     "texto": "com o que anotou.",
+     "palavras": [
+      132,
+      136
+     ]
+    },
+    {
+     "id": "b35",
+     "t": 48.62,
+     "dur": 1.39,
+     "texto": "E assim que a",
+     "palavras": [
+      136,
+      140
+     ]
+    },
+    {
+     "id": "b36",
+     "t": 50.05,
+     "dur": 1.39,
+     "texto": "poda deixa de ser",
+     "palavras": [
+      140,
+      144
+     ]
+    },
+    {
+     "id": "b37",
+     "t": 51.48,
+     "dur": 1.39,
+     "texto": "palpite e passa a",
+     "palavras": [
+      144,
+      148
+     ]
+    },
+    {
+     "id": "b38",
+     "t": 52.91,
+     "dur": 1.39,
+     "texto": "ser conta. Sao noventa",
+     "palavras": [
+      148,
+      152
+     ]
+    },
+    {
+     "id": "b39",
+     "t": 54.34,
+     "dur": 1.39,
+     "texto": "fichas de campo, mais",
+     "palavras": [
+      152,
+      156
+     ]
+    },
+    {
+     "id": "b40",
+     "t": 55.77,
+     "dur": 1.39,
+     "texto": "tres bonus: o calendario",
+     "palavras": [
+      156,
+      160
+     ]
+    },
+    {
+     "id": "b41",
+     "t": 57.2,
+     "dur": 1.39,
+     "texto": "de poda do ano",
+     "palavras": [
+      160,
+      164
+     ]
+    },
+    {
+     "id": "b42",
+     "t": 58.63,
+     "dur": 1.39,
+     "texto": "inteiro, a tabela de",
+     "palavras": [
+      164,
+      168
+     ]
+    },
+    {
+     "id": "b43",
+     "t": 60.06,
+     "dur": 1.39,
+     "texto": "ferramenta por tipo de",
+     "palavras": [
+      168,
+      172
+     ]
+    },
+    {
+     "id": "b44",
+     "t": 61.49,
+     "dur": 1.39,
+     "texto": "corte, e a lista",
+     "palavras": [
+      172,
+      176
+     ]
+    },
+    {
+     "id": "b45",
+     "t": 62.92,
+     "dur": 1.39,
+     "texto": "do que nao se",
+     "palavras": [
+      176,
+      180
+     ]
+    },
+    {
+     "id": "b46",
+     "t": 64.35,
+     "dur": 1.39,
+     "texto": "poda nunca. Tudo em",
+     "palavras": [
+      180,
+      184
+     ]
+    },
+    {
+     "id": "b47",
+     "t": 65.78,
+     "dur": 1.39,
+     "texto": "pedefe, no celular e",
+     "palavras": [
+      184,
+      188
+     ]
+    },
+    {
+     "id": "b48",
+     "t": 67.21,
+     "dur": 1.39,
+     "texto": "na bancada, para usar",
+     "palavras": [
+      188,
+      192
+     ]
+    },
+    {
+     "id": "b49",
+     "t": 68.64,
+     "dur": 1.39,
+     "texto": "hoje mesmo. O link",
+     "palavras": [
+      192,
+      196
+     ]
+    },
+    {
+     "id": "b50",
+     "t": 70.07,
+     "dur": 1.39,
+     "texto": "esta aqui embaixo, e",
+     "palavras": [
+      196,
+      200
+     ]
+    },
+    {
+     "id": "b51",
+     "t": 71.5,
+     "dur": 1.39,
+     "texto": "voce comeca pela ficha",
+     "palavras": [
+      200,
+      204
+     ]
+    },
+    {
+     "id": "b52",
+     "t": 72.93,
+     "dur": 1.05,
+     "texto": "da sua arvore.",
+     "palavras": [
+      204,
+      207
+     ]
+    }
+   ],
+   "ajustes": [],
+   "compilado": "legendas.ass"
+  },
+  {
+   "id": "s1",
+   "tipo": "sobreposicao",
+   "ordem": 3,
+   "clipes": []
+  }
+ ],
+ "cortes_de_programa": []
+}

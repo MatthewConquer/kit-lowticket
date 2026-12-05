@@ -1,0 +1,213 @@
+{
+ "nome": "levar-idioma",
+ "avisar_passos": false,
+ "primeira_fase_desde": "entregavel-amostras",
+ "preambulo": "Você é o {agente}, construtor de ofertas low ticket da Metodologia MVT, trabalhando sozinho e sem perguntar nada a ninguém: toda decisão é sua, dentro das regras abaixo. Pasta desta oferta: {oferta_dir} (grave tudo nela; nada fora dela). Esta oferta NÃO é nova: ela é a oferta já pronta de {origem_dir} levada para {idioma_nome} ({idioma_nativo}), locale {locale}, tag {tag}, país âncora {pais}, mercado {mercado}, moeda {moeda} ({simbolo}), decimal por {decimal}. A pasta de origem é só leitura: nunca grave nada nela. O passo preparar-traducao já copiou para cá docs/, src/, 00-origem/, pagina/, persona.json, persona.md, ORIGEM.md e os prompts de Entregavel/, Bonus/ e Mockups/ (sem saida/ e sem anexos/, porque as imagens são geradas de novo), e criou Depoimentos/ vazia; IDIOMA.md diz o que ainda está no idioma de origem. A SKILL DESTA TRADUÇÃO É {skill}, e as fases dela são a ordem de trabalho: 0 inventário, 1 vocabulário, 2 página, 3 entregáveis (neste fluxo, só as 30 páginas da primeira fase do principal), 4 mockups, 5 carga, 6 compliance. Cada passo abaixo é uma dessas fases, ou uma parte dela, ou um passo do motor (depoimentos, imagens, entrega), na ordem; a fase da página usa a skill {skill_pagina}, a do entregável usa a {skill_entregavel}, e os rótulos de bloco vêm de {rotulos}. Skills instaladas em ~/.claude/skills; invoque cada uma pelo nome quando o passo pedir. ESCOPO, que vale mais que a ordem da skill: o motor roda os passos um por um e CADA PASSO FAZ SÓ O QUE O PROMPT DELE PEDE. Nunca adiante trabalho de outro passo nem de outra fase, mesmo que IDIOMA.md, um LEIA-ME, o docs/10-traducao.md ou a própria skill digam que falta; se ao chegar a saída do seu passo já estiver pronta (tentativa anterior que acabou os turnos), confira, complete só o que faltar nela e encerre. Este fluxo entrega a página, as 30 páginas da PRIMEIRA FASE do entregável principal (a lista 'Primeira fase' de docs/08-entregavel.md), a lista de order bumps candidatos (docs/05-bumps.md, refeita no passo bumps), os mockups com as capas dos bônus, os depoimentos regerados, a carga, o compliance e a entrega. NÃO SÃO DESTE FLUXO, e nenhum passo dele traduz nem regera: as demais páginas do entregável principal (fluxo completar-entregavel-idioma), o miolo dos bônus, src/bonus/ e Bonus/ (fluxo produzir-bonus-idioma), e o material e a capa de cada order bump (fluxo produzir-bumps, só dos bumps que o operador marcar nesta oferta), que o operador libera pelo painel depois de verificar a página; até lá eles ficam no idioma de origem, e isso não é pendência de nenhum passo daqui. Gerar imagem também é passo próprio do motor: num passo seu você monta o pacote para o Codex e não roda o Codex nem o rodar_codex.py. Regras da casa, sem exceção: NENHUM NÚMERO MUDA (preço, dose, prazo, quantidade e prova social são os da origem; só o separador decimal segue o país, decimal por {decimal}; o preço dos order bumps é a exceção, e segue a moeda e o ticket desta oferta no passo bumps), e número diferente do da origem é erro, não tradução; a lista de risco da skill tem que dar 0 em toda peça, e enquanto não der 0 o passo não está pronto; copy sem travessão (vírgula, dois-pontos ou parênteses), em qualquer idioma; nada do idioma de origem sobrando em texto visível ao cliente do que este fluxo entrega (página, as 30 páginas da primeira fase, a lista de order bumps, capas dos bônus, mockups, depoimentos), nem moeda, lei, documento, órgão ou cidade do país de origem; texto desenhado é fonte de verdade (traduza o .py ou .json que gera o prompt e rode o build de novo, nunca edite um .txt de prompt na mão); toda geração de imagem sai como pasta pronta para o Codex pela skill pacote-codex (prompts/ anexos/ saida/ PROMPT-CODEX.txt LEIA-ME.txt, cabeçalho de 5 linhas, nome de saída igual ao que a página usa), nunca prompt solto; caminhos sempre relativos à pasta da oferta ou via variável OFERTAS_DIR, nunca C:\\Users; não use internet, WebFetch nem WebSearch, FORA no passo de vocabulário, que manda usar e diz como (termo que a pesquisa não fechar vira dúvida para o operador, nunca chute); não crie pastas nem arquivos além dos pedidos em cada passo; quando um passo terminar, o arquivo de saída esperado tem que existir. O DESENHO NÃO MUDA: o entregável continua no estilo já registrado em docs/07-estilo.md e os mockups nas famílias que a origem já usa, porque a tradução troca o texto, não o produto. TICKET DEFINIDO PELO OPERADOR (obrigatório): plano básico {preco_basico}, plano completo {preco_completo}, moeda {moeda}; use exatamente esses valores na página e na matemática do ticket, e os order bumps ficam abaixo da metade do básico. Os documentos internos em docs/ (fora o docs/05-bumps.md, que o passo bumps reescreve em {idioma_nome}) e o ENTREGA.md podem ficar no idioma de origem; todo texto visível ao cliente do que este fluxo entrega sai em {idioma_nome}. INSTRUÇÕES EXTRAS DO OPERADOR (quando houver, prevalecem sobre qualquer regra acima): {instrucoes}",
+ "passos": [
+  {
+   "nome": "preparar-traducao",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "montando a pasta da oferta traduzida a partir da origem",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/traduzir.py",
+    "{id}"
+   ],
+   "saida_esperada": [
+    "IDIOMA.md",
+    "pagina/index.html"
+   ]
+  },
+  {
+   "nome": "manifesto",
+   "tipo": "claude",
+   "max_turnos": 40,
+   "aviso": "pesquisando o vocabulário do nicho no idioma novo",
+   "prompt": "Fases 0 e 1 da skill {skill}: inventário e vocabulário, antes de traduzir a primeira frase. A oferta de origem está em {origem_dir} (só leitura) e a de destino é esta pasta. (1) INVENTÁRIO: lendo esta pasta, liste toda peça do produto com texto visível ao cliente e diga, peça por peça, QUAL FLUXO a leva para {idioma_nome}, porque é isso que define o escopo de cada passo daqui. ESTE FLUXO (levar-idioma) leva: a página (pagina/index.html) e cada imagem dela que tem texto, classificada em principal, bônus, completo, capa de bump, carrossel ou depoimento (nenhuma imagem pode ficar sem classificação); só as 30 páginas da primeira fase do entregável principal (a lista 'Primeira fase' que docs/08-entregavel.md já traz, com as 10 do carrossel entre elas); cada peça de Mockups/ (capas dos bônus, principal e completo; peça de order bump que tenha vindo da origem não é deste fluxo e sai do build no passo dos mockups); os depoimentos, regerados; a lista de order bumps candidatos (docs/05-bumps.md: nome, copy do checkout e especificação de cada bump), refeita no passo bumps. O FLUXO completar-entregavel-idioma leva as demais páginas do índice do entregável principal; o FLUXO produzir-bonus-idioma leva o miolo de cada bônus de docs/04-bonus.md (src/bonus/ e Bonus/); o FLUXO produzir-bumps leva o material e a capa de cada order bump que o operador marcar nesta oferta. Esses três o operador libera pelo painel depois de verificar a página, e até lá as peças deles ficam no idioma de origem. Como Entregavel/saida/ não veio, as páginas fora da primeira fase também serão geradas de novo, mas no fluxo delas: nunca escreva que este fluxo traduz, regera ou gera o entregável inteiro ou o miolo dos bônus. Diga, peça por peça, o fluxo que a leva, onde está a fonte do texto (o .py, o .json ou o .txt) e o estado dela. (2) VOCABULÁRIO, a fase 1 da skill, ANTES de qualquer tradução. Leia ~/.claude/skills/{skill}/references/{pesquisa} e siga o que ele manda. (1) Liste de 15 a 25 TERMOS-CHAVE que esta oferta repete: o jargão da área que aparece três vezes ou mais, as siglas e órgãos que mudam de país, as unidades, as cinco palavras da headline e os nomes dos bônus. (2) Para cada termo, descubra como o nativo de {pais} chama aquilo. NESTE PASSO, e só nele, WebSearch e WebFetch estão liberados: leia título de anúncio de loja do país, site de órgão oficial do país, página de venda do mesmo nicho em {idioma_nome}, sugestão de autocomplete de busca e fórum do nicho, como o arquivo de pesquisa da skill detalha. DUAS FONTES CONCORDANDO fecham o termo; uma só é hipótese e fica marcada como tal. O dicionário não decide sozinho: ele dá a palavra correta, que muitas vezes não é a que o mercado usa (o exemplo da skill: 'ficha' vira 'form' no dicionário e 'cheat sheet' na loja). É leitura, termo a termo, com a fonte anotada: nada de scraper, de coleta automatizada nem de ferramenta de tendência. (3) Grave o glossário do nicho em ~/.claude/skills/{skill}/references/{glossario} (troque <nicho> pelo slug do nicho desta oferta), uma linha por termo com o termo de origem, o termo novo, a fonte e a nota, e publique com `python3 {raiz}/motor/publicar_skill.py \"glossário de <nicho> em {idioma_nome}\" ~/.claude/skills/{skill}/references/{glossario}`. É isso que faz o acervo crescer: a próxima oferta deste nicho já nasce com o vocabulário pronto. Se o glossário do nicho já existir, leia primeiro e só acrescente o que falta. (4) Feche as decisões que o idioma pede (tratamento, tipografia, unidades, formato de data) e marque os quatro ou cinco termos que mais marcam a oferta como local, para leitura de nativo. Termo decidido uma vez vale para a página, o entregável, os bônus, os bumps e os mockups: é isso que impede a página dizer uma palavra e o mockup dizer outra. Grave docs/10-traducao.md com: pasta de origem, idioma de destino ({idioma_nome}, {locale}, {pais}, {moeda}, decimal por {decimal}), a lista de peças com o fluxo que leva cada uma e o estado dela (as deste fluxo primeiro, depois as dos fluxos que o operador libera), a tabela do vocabulário (termo da origem, termo novo, fonte), as decisões que o idioma pede (tratamento, tipografia, unidades, formato de data) e a lista de dúvidas. Nenhum número muda em nenhuma peça, do primeiro ao último passo deste fluxo.",
+   "saida_esperada": [
+    "docs/10-traducao.md"
+   ],
+   "saida_nova": true
+  },
+  {
+   "nome": "bumps-checkout",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "relendo os order bumps do checkout do concorrente (o que a origem salvou)",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/checkout_concorrente.py",
+    "--reusar",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "bumps",
+   "tipo": "claude",
+   "max_turnos": 30,
+   "aviso": "refazendo os order bumps no idioma novo: os do concorrente e os 3 nossos",
+   "prompt": "ORDER BUMPS DESTA OFERTA, EM {idioma_nome}: os do concorrente, modelados um a um, MAIS exatamente 3 nossos. O docs/05-bumps.md é a lista de candidatos; quem escolhe quais vão para o checkout é o operador, no painel, e o material sai só dos escolhidos. Não use a skill gerador-orderbumps-mvt, nem para tirar ideia: a regra dela (bump como ferramenta de apoio, checklist, planilha ou roteiro, de 5 a 8 ideias numa faixa fixa de preço) não vale aqui; a regra é a deste passo. O docs/05-bumps.md que veio da origem está no idioma, na moeda e no ticket dela: reescreva-o inteiro para esta oferta. Se ele já está nesta regra (as seções '## Bumps do concorrente' e '## Bumps nossos', com a linha 'Origem do bump' em cada bump), os bumps são os mesmos da origem: os dele pela mesma chave, e os 3 nossos traduzidos com os termos de docs/10-traducao.md e levados para {pais} quando dependem do país de origem; se não está, faça do zero pela regra abaixo. Para conhecer o produto, leia docs/02-oferta.md (o entregável principal, o mecanismo e o formato dele), docs/04-bonus.md (os 6 bônus) e persona.md. O PREÇO DOS BUMPS é a exceção à regra de que nenhum número muda: esta oferta vende em {moeda}, com o ticket do preâmbulo, e todo bump fica abaixo da metade do básico dela. (1) OS DO CONCORRENTE SÃO O FATO, NÃO INVENTE NENHUM. O que docs/02-oferta.md e docs/03-validacao.md dizem sobre order bump (que ele não tem bump, ou uma lista de bumps sugeridos) foi escrito antes de o checkout dele ser lido e não vale: sobre os bumps dele, o fato é só o _bumps.json. Quantos bumps ele tem, os nomes originais, os preços, a capa e de qual checkout cada um saiu estão em 00-origem/checkout/_bumps.json, que o passo anterior extraiu por código dos checkouts dele (ou do que o operador informou deles): a contagem e os nomes de lá são a verdade, e bump dele que não esteja em \"bumps\" desse arquivo não entra. Os HTML da mesma pasta 00-origem/checkout/ servem só para ler a copy dele com mais contexto (o _lista.txt diz qual arquivo saiu de qual link, e qual link não veio, com o motivo). Escreva um bump por item de \"bumps\", na mesma ordem, nem mais nem menos: o bump que aparece no básico e no completo já vem numa entrada só, e o que está em \"inativos\" e em \"fora\" (combo leve todos, upsell, produto sugerido) não é bump. Os itens com \"confianca\": \"extrator\" valem como estão; a única exceção é o item com \"confianca\": \"heuristica\", que saiu de uma busca genérica numa plataforma que o código ainda não conhece: confira no HTML e deixe de fora o que estiver desligado lá. Os itens com \"confianca\": \"operador\" também valem como estão: foram informados pelo operador, que viu o checkout dele no navegador porque a plataforma bloqueia a leitura por código (a copy da caixa dele está em \"descricao\" e a chamada da caixa de seleção em \"chamada\"), e o estado \"sem_bump\" com o motivo 'conferido pelo operador no checkout' é fato do mesmo jeito. Cada bump dele é o MESMO bump, escrito para a nossa persona e o nosso produto e traduzido para {idioma_nome} quando o checkout dele está em outra língua: nome, copy do checkout e especificação do entregável (páginas ou planilha) em {idioma_nome}, preço em {moeda} com decimal por {decimal}. Na mesma moeda do _bumps.json, o preço é o dele; em outra moeda, o valor é o equivalente de POSICIONAMENTO do que ele cobra, não a conversão pelo câmbio, o que fica escrito no arquivo. Se o preço não ficar abaixo da metade do plano básico, baixe para um valor ABAIXO da metade do plano básico (a metade exata já reprova) e escreva no bump que o preço saiu do teto. Estado \"sem_bump\": ele não tem order bump, e a parte dele no arquivo é uma frase dizendo isso, com o \"motivo\". Estado \"inacessivel\", \"sem_checkout\", \"sem_pagina\", \"sem_extrator\" ou \"erro_extrator\", ou sem o _bumps.json: o checkout dele NÃO FOI CONFERIDO, e a parte dele no arquivo é a frase 'Concorrente: não conferido' com o \"motivo\", sem bump nenhum dele; não tire bump dele do HTML nem da página de vendas. O estado \"parcial\" com a lista \"bumps\" vazia é o mesmo caso, 'Concorrente: não conferido': a leitura por código não achou bump dele, e isso não prova que ele não tem. (2) OS 3 NOSSOS ENTRAM SEMPRE, tenha ele bump ou não: exatamente 3, e cada um com força de OFERTA PRINCIPAL NOVA, um produto irmão do nosso entregável principal, com o MESMO mecanismo e o MESMO formato dele, levado para um aparelho, um público ou um sub-nicho vizinho, bom o bastante para ser vendido sozinho (exemplo do operador: o principal é a cartilha de poda de macieira, e o bump nosso é a cartilha de poda de videira). Não serve complemento genérico: checklist, planilha acessória, brinde, bônus de conveniência ou resumo do principal. Os 3 são diferentes entre si, dos bumps dele e dos 6 bônus de docs/04-bonus.md; nome, copy do checkout e especificação em {idioma_nome}, e o preço de cada um, em {moeda} com decimal por {decimal}, fica abaixo da metade do plano básico (o teto do preâmbulo). FORMATO, que é o que o painel lê e o que a conferência confere: a seção '## Bumps do concorrente' (os dele, ou a frase de sem bump ou de não conferido) e depois a seção '## Bumps nossos' (os 3). Cada bump das duas seções, numerado de 1 em diante sem repetir número: o cabeçalho '### ORDER BUMP N: \"Nome do bump\"'; na linha seguinte '**Preço: <valor>**'; na outra a origem, '**Origem do bump: concorrente (<chave>)**' com a \"chave\" do item no _bumps.json, ou '**Origem do bump: nosso**'; então a COPY DO CHECKOUT, que é o que o comprador lê na caixa do bump e espelha a caixa do checkout dele: a linha '**Copy do checkout:**' e, embaixo, uma linha por campo, nesta ordem e com estes rótulos: '- Chamada: ' (o texto da caixa de seleção, curto e em maiúsculas, no estilo 'QUERO +40 DE ENXERTIA'), '- Nome: ' (o nome do bump, igual ao do cabeçalho), '- Preço: ' (o mesmo da linha de preço), '- Abertura: ' (a linha que puxa a oferta, no estilo 'Aproveite e leve também:'), '- Parágrafo 1: ' (curto: o que ele é e o que cobre), '- Parágrafo 2: ' (curto: a dor que ele tira) e '- Fechamento: ' (no estilo 'Adicione por apenas <preço>.', com o preço do bump); o rótulo fica em português e o texto de cada campo sai em {idioma_nome}, sem travessão (os exemplos entre aspas são o molde em português: em outro idioma, escreva o equivalente natural, nunca a frase em português); no bump dele, a chamada e os parágrafos espelham a caixa dele (a \"chamada\" e a \"descricao\" do item no _bumps.json quando houver, senão o HTML do checkout dele), escritos para o nosso produto; e então a descrição, a objeção que ele resolve e a especificação do entregável (os campos internos, que continuam); no dele, também o nome e o preço originais e a capa dele quando houver; no nosso, para qual aparelho, público ou sub-nicho ele leva o nosso mecanismo e por que venderia sozinho. Nenhum outro cabeçalho do arquivo pode ter BUMP seguido de número: nada de lista de ideias, ficha final ou especificação 'Bump N' à parte. Se docs/05-bumps-conferencia.txt existir e disser REPROVADO, é a conferência da tentativa anterior deste passo (a da origem não vem na cópia): corrija cada item listado nele. Nenhum número inventado: a quantidade e o preço dos bumps dele saem do checkout dele, e todo dado do entregável dos nossos segue a regra do preâmbulo. Reescreva docs/05-bumps.md inteiro, e só ele (fora a versão em pt-BR abaixo, quando houver): não mexa na página, no entregável, nos mockups nem em outro documento, e não crie capa nem pacote de imagem de bump (a capa sai no produzir-bumps, só dos bumps que o operador marcar). {bumps_ptbr}",
+   "saida_esperada": [
+    "docs/05-bumps.md"
+   ],
+   "saida_nova": true,
+   "conferir": [
+    "python3",
+    "{raiz}/construcao/bumps.py",
+    "--conferir",
+    "{oferta_dir}",
+    "--basico",
+    "{preco_basico}",
+    "--moeda",
+    "{moeda}",
+    "--idioma",
+    "{lang}"
+   ]
+  },
+  {
+   "nome": "pagina",
+   "tipo": "claude",
+   "max_turnos": 60,
+   "aviso": "traduzindo a página",
+   "prompt": "Fase 2 da skill {skill}, executada com a skill {skill_pagina}: a página desta pasta em {idioma_nome}. A origem é {origem_dir} (só leitura); a página a editar é a daqui, pagina/index.html. Método da skill, com os SCRIPTS DELA e não à mão (é o script que insere a tipografia do idioma e mede a lista de risco): (a) `python3 ~/.claude/skills/{skill_pagina}/scripts/extrair.py {origem_dir}/pagina/index.html pagina/pt-{lang}.json` tira os segmentos de texto visível; (b) preencha o JSON inteiro com o vocabulário de docs/10-traducao.md, sem deixar nenhum valor vazio; (c) `python3 ~/.claude/skills/{skill_pagina}/scripts/aplicar.py {origem_dir}/pagina {oferta_dir}/pagina pagina/pt-{lang}.json {locale}` recria a pasta da página a partir da origem com os segmentos trocados, ajusta o lang, insere a tipografia do idioma, roda a lista de risco e imprime os números diferentes da origem, segmento a segmento. Rode o aplicar ANTES de qualquer outra edição em pagina/, porque ele refaz a pasta (preserva o pt-{lang}.json e o LEIA-ME). Risco tem que dar 0 e cada número diferente da origem tem que ser o ticket, nunca prova social, dose ou prazo: corrija sempre no JSON e rode o aplicar de novo, nunca edite o HTML gerado. Se a skill deste idioma não tiver esses dois scripts, siga o método dela à mão e registre isso no LEIA-ME-TRADUCAO.txt. Troque o lang para {lang} (locale {locale}), os textos fixos do template (botões, selos, rodapé, FAQ), o <title> e a meta description. Headline e subheadline fiéis ao sentido da origem; nos outros blocos, 1 ou 2 frases reescritas com outra construção (mesma função, palavras diferentes), para não soar tradução literal. PREÇOS: plano básico {preco_basico} e plano completo {preco_completo} em {moeda} ({simbolo}), decimal por {decimal}, com a matemática do card fechando; fora o ticket, NENHUM número muda em relação à origem (prova social, dose, prazo, quantidade). A lista de risco da skill tem que dar 0: nenhuma palavra do idioma de origem, nenhuma moeda, lei, documento ou órgão do país de origem, nenhum travessão, H1 com até 100 caracteres, todos os src de imagem existindo em pagina/img. Não mexa em bloco de script de pixel ou de checkout: o que precisa da mão do operador vai para pagina/PENDENCIAS.md. DEPOIMENTO NÃO SE TRADUZ: o bloco de depoimentos da origem (section id=\"depoimentos\", com fotos de gente de lá) sai da página no conformar logo depois deste passo e volta regerado em {pais} no fim do fluxo (pacote-depoimentos); os segmentos dele só precisam passar na lista de risco, sem gastar esforço em inventar pessoa de {pais} para as fotos da origem, e ele não é pendência sua. Grave pagina/index.html, pagina/pt-{lang}.json e pagina/LEIA-ME-TRADUCAO.txt (o que a página promete em imagem e ainda está no idioma antigo, os números diferentes da origem com a explicação de cada um, e o que o compliance de {pais} pede, que você marca e não decide).",
+   "saida_esperada": [
+    "pagina/index.html",
+    "pagina/pt-{lang}.json",
+    "pagina/LEIA-ME-TRADUCAO.txt"
+   ],
+   "saida_nova": true
+  },
+  {
+   "nome": "conformar-pagina-html",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "conferindo a página contra o template",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/conformar_pagina.py",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "precos-pagina",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "conferindo a matemática do ticket na página",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/precos_pagina.py",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "entregavel-amostras",
+   "tipo": "claude",
+   "max_turnos": 100,
+   "timeout": 10800,
+   "aviso": "traduzindo as 30 páginas da primeira fase do entregável",
+   "prompt": "Fase 3 da skill {skill}, executada com a skill {skill_entregavel}, e SÓ AS 30 PÁGINAS DA PRIMEIRA FASE: as mesmas que o docs/08-entregavel.md da origem já lista como primeira fase (as 10 do carrossel estão entre elas). O resto do entregável NÃO é desta fase: fica para o fluxo completar-entregavel-idioma, que o operador libera pelo painel depois de verificar a página. Texto desenhado é fonte de verdade: traduza src/entregavel/conteudo.py (só as páginas da primeira fase) e os rótulos de bloco para {idioma_nome}, com {rotulos} quando existir e o vocabulário de docs/10-traducao.md, e rode python3 src/entregavel/build.py de novo para regerar Entregavel/prompts/ e Entregavel/PROMPT-CODEX.txt; nunca edite um .txt de prompt na mão. O prompt de cada página passa a dizer 'Idioma: {idioma_nativo}; nenhum texto em outro idioma'. NENHUM NÚMERO MUDA: o conjunto de números de cada página tem que ser igual ao da mesma página na origem, só o separador decimal segue o país (decimal por {decimal}); se um número mudar, pare e conserte antes de seguir. O estilo é o da origem (docs/07-estilo.md), porque a tradução troca o texto e não o desenho. O PACOTE DESTA FASE É SÓ A PRIMEIRA FASE: ao terminar, Entregavel/prompts/ tem exatamente um prompt por página da lista 'Primeira fase' e nenhum outro, e o PROMPT-CODEX.txt fala só delas. A origem pode já ter liberado o entregável completo, e aí o build copiado dela monta o produto inteiro: restrinja o laço do build.py à lista da primeira fase do conteudo.py (PRIMEIRA_FASE, ou PRIMERA_FASE quando a origem escreveu o nome no idioma dela; havendo PAGINAS_FASE ou FASE_ATUAL, iguale-a a ela), sem apagar página nenhuma do conteudo.py e sem mudar o cabeçalho dessas páginas (o total 'de N' fica como era), e reescreva o título e as etapas do PROMPT-CODEX.txt no build.py para falarem só delas. Página fora da primeira fase não entra no pacote, nem no idioma da origem: gerar a imagem dela agora gastaria Codex com o trabalho do completar-entregavel-idioma, e o motor recusa o passo que empacotar página fora da lista. Confira ao final: um prompt por página da primeira fase, nenhum placeholder, cabeçalho de 5 linhas, nenhuma palavra do idioma antigo, cada anexo existindo. Atualize docs/08-entregavel.md com o índice em {idioma_nome} e as duas listas de números ('Primeira fase' e 'Carrossel'), e Entregavel/LEIA-ME.txt com os números a conferir. REGRA DE NOME DE SAÍDA: toda página do entregável salva DIRETO em Entregavel/saida/NNN-slug.png (numeração de 3 dígitos do produto final), nunca em subpastas, porque o painel, o carrossel da página e o PDF leem Entregavel/saida/.",
+   "saida_esperada": [
+    "Entregavel/PROMPT-CODEX.txt",
+    "Entregavel/prompts",
+    "docs/08-entregavel.md"
+   ],
+   "saida_nova": true
+  },
+  {
+   "nome": "imagens-amostra",
+   "tipo": "codex",
+   "pasta": "Entregavel",
+   "aviso": "gerando as 30 páginas da primeira fase no Codex"
+  },
+  {
+   "nome": "pacote-mockups",
+   "tipo": "claude",
+   "max_turnos": 80,
+   "aviso": "traduzindo os mockups e as capas dos bônus",
+   "prompt": "Fase 4 da skill {skill}: mockups e capas de bônus em {idioma_nome}. Todo texto desenhado (título, nome do bônus, selo, chamada) sai em {idioma_nome}; a família, o desenho e a composição são os mesmos da origem, porque a tradução troca o texto e não o produto. Traduza a FONTE de cada peça em Mockups/ (os .py ou .json que geram os prompts, e os pares de texto por região quando a peça for da rota de página própria) com o vocabulário de docs/10-traducao.md, e rode o build de novo para regerar Mockups/prompts/ e Mockups/PROMPT-CODEX.txt. ORDEM, que é dependência: os 6 bônus primeiro, depois o principal, depois o completo (que recebe as peças já geradas como anexo; a ferramenta image_gen aceita no máximo 5 anexos por chamada, então o completo anexa a referência do arranjo mais a prancha de contato montada por src/mockups/prancha.py). NENHUMA CAPA DE ORDER BUMP NESTE PACOTE: a capa de cada bump sai no fluxo produzir-bumps desta oferta, só dos que o operador marcar no painel. Peça de bump que veio da origem em Mockups/ (NN-bump-N-*, de construção anterior a 28/09/2026) sai da fonte e do build: não traduza, não gere e não deixe o prompt dela em Mockups/prompts/. Onde a peça pedir página real do produto, anexe páginas já geradas em Entregavel/saida/, do MESMO TIPO que a peça da origem usa: se lá o leque é de folhas de molde, aqui também é, porque a tradução troca o texto e não o produto. Nomes de saída iguais aos slots que pagina/index.html usa, fundo magenta para recorte onde a skill manda. Nenhum número novo, nenhum número legível em objeto de cena (relógio, régua, embalagem) A FOLHA DEMONSTRATIVA MOSTRA O CONTEÚDO: todo bloco, campo, linha de tabela, item de lista e legenda de qualquer folha, ficha, card, página ou tela que apareça dentro da peça sai com o TEXTO REAL escrito e legível. Nunca desenhe no lugar do texto barra cinza, tarja, linha ondulada, risquinho, retângulo chapado, lorem ipsum, bloco vazio ou campo em branco, e nunca escreva no prompt que um elemento 'sai sem texto' quando não couber: se não cabe legível, aumente a folha na composição, mostre menos folhas ou mostre menos itens por bloco, com os que ficam escritos por extenso. Um rótulo de ícone pode ficar sem texto; conteúdo de folha, nunca. CAMPO DE PREENCHIMENTO PODE FICAR VAZIO, RÓTULO NÃO: numa ficha ou formulário, a célula que o comprador preenche à mão sai vazia, mas o rótulo dela, o cabeçalho da coluna, o título do bloco e todo texto impresso saem escritos e legíveis. Nunca descreva rótulo nem corpo de folha como 'traços de texto sem palavra formada', 'texto ilegível', 'escrita sugerida', 'apenas insinuado' ou 'sem palavra formada': isso é a forma natural de descrever papel em cena e apaga justamente a folha que é a mercadoria. Saem sem texto só o objeto 3D de cena (frasco, régua, embalagem, tela apagada), o ornamento vazio (retângulo de lombada, balão de fala, ícone de PDF, aba) e a anotação manuscrita. No completo, a caixa principal e a HEROÍNA: entra com a PROPORÇÃO ORIGINAL da imagem anexada, sem esticar nem alargar, ocupando de 45% a 55% da altura do quadro, e nenhum bonus passa de 60% da altura dela nem fica à frente dela; se nao couber, encolhe o bonus, nunca a principal., nada do idioma antigo em texto desenhado, sem travessão. Confira que cada .txt está completo e cada anexo existe.",
+   "saida_esperada": [
+    "Mockups/PROMPT-CODEX.txt",
+    "Mockups/prompts"
+   ],
+   "saida_nova": true
+  },
+  {
+   "nome": "pacote-depoimentos",
+   "tipo": "claude",
+   "max_turnos": 80,
+   "aviso": "montando os depoimentos novos do país âncora",
+   "prompt": "Este passo é só o pacote dos depoimentos: você grava em Depoimentos/ e não mexe em src/, Entregavel/prompts/, Bonus/, Mockups/ nem pagina/, que têm passo próprio neste fluxo ou num fluxo que o operador libera. DEPOIMENTO NÃO SE TRADUZ: nome, rosto, cidade e fala da origem não passam para o mercado novo, por isso os 3 depoimentos são REGERADOS em {pais}, do zero. Use a skill lote-imagens-codex chamando a ugc-realista para cada cena: 3 fotos de depoimento em 4:5, pessoas fictícias e não identificáveis, com aparência e ambiente de {pais}, cada uma da persona aprovada (persona.md: três situações de vida diferentes entre as de quem_compra), segurando ou usando DUAS páginas reais do entregável na mesma cena (anexos copiados de Entregavel/saida/, um par diferente por cena, casando com o tema da cena): a folha que ENSINA A FAZER e a folha que É A MERCADORIA, as duas da MESMA peça (molde 11 com como montar 11, nunca duas de assuntos diferentes). Uma fica nas mãos, a outra aparece inteira na cena, apoiada na mesa, no colo, presa na parede ou encostada, e as duas saem legíveis. Se o produto não tiver páginas em par, duas páginas que se completem. Tudo no ambiente onde essa persona usa o material. Cada .txt fechado e autossuficiente, com a REGRA DE OURO (a folha reproduz o anexo fielmente). Monte Depoimentos/ com prompts/ anexos/ saida/ PROMPT-CODEX.txt LEIA-ME.txt; saídas D01.png, D02.png, D03.png. Escreva também Depoimentos/TEXTOS.md com os 3 textos correspondentes em {idioma_nome} (nome e cidade de {pais}, ocupação, 2 a 3 frases na fala da persona), marcados como fictícios: o operador decide se entram na página. E grave Depoimentos/depoimentos.json, que é o que entra na página automaticamente (bloco logo depois dos planos), tudo em {idioma_nome}: {\"titulo\": título do bloco na voz da copy, adaptado à persona, \"subtitulo\": uma linha, \"aviso\": \"\", \"itens\": [{\"foto\": \"D01.png\", \"nome\": nome fictício de {pais}, \"relacao\": ocupação, cidade, país, \"fala\": 2 a 3 frases, sem aspas}, ... 3 itens]}. Nenhum número inventado na fala (nem idade, nem prazo, nem valor) e nenhuma fala copiada da origem.",
+   "saida_esperada": [
+    "Depoimentos/PROMPT-CODEX.txt",
+    "Depoimentos/TEXTOS.md",
+    "Depoimentos/depoimentos.json"
+   ],
+   "saida_nova": true
+  },
+  {
+   "nome": "imagens-mockups-depoimentos",
+   "tipo": "codex",
+   "pastas": [
+    "Mockups",
+    "Depoimentos"
+   ],
+   "aviso": "gerando mockups e depoimentos no Codex (ao mesmo tempo)"
+  },
+  {
+   "nome": "conferir-imagens",
+   "tipo": "codex",
+   "pastas": [
+    "Entregavel",
+    "Mockups",
+    "Depoimentos"
+   ],
+   "conferir": true,
+   "aviso": "conferindo as imagens em lote e refazendo as reprovadas"
+  },
+  {
+   "nome": "montar-pagina",
+   "tipo": "claude",
+   "max_turnos": 80,
+   "aviso": "carregando as imagens novas na página",
+   "prompt": "Fase 5 da skill {skill}, a carga: as imagens novas entram na página desta pasta. (1) Mockups/saida/: recorte o magenta com o motor do arsenal ($OFERTAS_DIR/ARSENAL - Mockups/motor/_tirar_magenta.py) onde houver fundo magenta, converta para webp com alfa preservado e grave em pagina/img/ com os nomes exatos dos slots que o index.html usa, redimensionando para a largura do nome. (2) Carrossel: as 10 páginas listadas em 'Carrossel' no docs/08-entregavel.md, convertidas para webp na largura das do template, em pagina/img/carrossel/ com os nomes que o HTML usa. (3) Depoimentos: NÃO monte o bloco nem converta as fotos à mão. O conformar do passo seguinte refaz a seção id=\"depoimentos\" inteira a partir de Depoimentos/depoimentos.json (nome, relação e fala) e converte Depoimentos/saida/D01..D03.png em pagina/img/depoimento-1..3.webp, por cima das fotos da origem que têm o mesmo nome, e falha se a página ainda mostrar foto de depoimento da origem. Aqui só confira que D01, D02 e D03 existem e que cada foto casa com o item dela no depoimentos.json (pessoa, ocupação, ambiente); o que não casar, corrija no JSON. (4) Confira: todo src do index.html existe; NENHUMA imagem com texto no idioma antigo sobrou em pagina/img/ (a página não promete em {idioma_nome} o que mostra no idioma de origem); nenhum mockup com fundo preto (alfa perdido); tamanho total de pagina/img/ e de cada imagem. Grave o relatório em pagina/IMAGENS.md, listando peça por peça de onde veio a imagem nova.",
+   "saida_esperada": [
+    "pagina/IMAGENS.md"
+   ],
+   "saida_nova": true
+  },
+  {
+   "nome": "conformar-montar-pagina",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "conferindo a página contra o template",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/conformar_pagina.py",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "compliance",
+   "tipo": "claude",
+   "max_turnos": 20,
+   "aviso": "marcando o que o país de destino exige antes de subir tráfego",
+   "prompt": "Fase 6 da skill {skill}: compliance de {pais}. Você MARCA o que falta, não escreve o texto legal e não substitui advogado do país. Leia a página desta pasta (pagina/index.html), o docs/02-oferta.md e as referências de país da skill {skill}, e escreva pagina/COMPLIANCE.md com uma linha por item, cada uma dizendo o item, se está presente na página (sim, não ou parcial), o trecho exato que sustenta a resposta e o que você recomenda. Itens: (1) aviso de que resultado varia de pessoa para pessoa, onde a página promete resultado; (2) depoimento: em {pais}, depoimento precisa ser de cliente real e verificável, e os nossos são fictícios e assim marcados em Depoimentos/TEXTOS.md, então diga em que condição eles podem ou não ficar na página; (3) promessa de cura, diagnóstico ou tratamento, que nenhum material nosso pode fazer; (4) promessa de ganho financeiro, se houver, e o aviso que ela exige; (5) garantia: o prazo escrito na página tem que ser o que o checkout honra, e quem decide é o operador; (6) dado pessoal e cookie, se a página coletar algo; (7) moeda, imposto e forma de pagamento que o comprador de {pais} espera ver. No fim, uma lista curta 'não sobe tráfego sem decidir isto' com o que for bloqueante, e nada mais. Sem inventar lei, sem citar artigo que você não leu na referência da skill: item sem fonte na skill sai marcado como 'confirmar com o operador'.",
+   "saida_esperada": [
+    "pagina/COMPLIANCE.md"
+   ],
+   "saida_nova": true
+  },
+  {
+   "nome": "entrega",
+   "tipo": "claude",
+   "max_turnos": 80,
+   "aviso": "fechando a entrega da tradução",
+   "prompt": "Escreva ENTREGA.md na raiz desta pasta (documento interno, pode ficar no idioma de origem) sobre a oferta de {origem_dir} levada para {idioma_nome} ({pais}, {moeda}): o que foi produzido e onde (docs/10-traducao.md, pagina/, Entregavel/ com as 30 páginas da primeira fase e 10 delas no carrossel, Mockups/, Depoimentos/), contagens reais (conte os arquivos, não estime), a lista de risco da skill {skill} aplicada à página e às 30 páginas (tem que dar 0) e a conferência de que nenhum número mudou em relação à origem, o que fica para depois da verificação do operador (o entregável completo, pelo fluxo completar-entregavel, e o material dos bônus), as pendências (pagina/COMPLIANCE.md e o que ele marca como bloqueante, pagina/PENDENCIAS.md, pagina/LEIA-ME-TRADUCAO.txt, depoimentos a escolher, livro, compliance de {pais}) e as dúvidas de vocabulário que ficaram em docs/10-traducao.md. Atualize também IDIOMA.md com o que ainda está no idioma de origem depois deste fluxo. Sem inventar nada.",
+   "saida_esperada": [
+    "ENTREGA.md"
+   ],
+   "saida_nova": true
+  }
+ ]
+}

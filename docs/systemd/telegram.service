@@ -1,0 +1,19 @@
+[Unit]
+Description=Bot do Telegram dos agentes (comandos e respostas)
+After=network-online.target
+
+[Service]
+User=agentes
+WorkingDirectory=/home/agentes/agentes
+Environment=AGENTES_ENV=/home/agentes/agentes.env
+Environment=HOME=/home/agentes
+Environment=PYTHONUNBUFFERED=1
+Environment=PATH=/home/agentes/.npm-global/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 /home/agentes/agentes/telegram_bot.py
+Restart=always
+RestartSec=10
+StandardOutput=append:/home/agentes/agentes/logs/telegram.out
+StandardError=append:/home/agentes/agentes/logs/telegram.out
+
+[Install]
+WantedBy=multi-user.target

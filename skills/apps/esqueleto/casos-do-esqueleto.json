@@ -1,0 +1,1480 @@
+{
+ "_leia": "Os casos do proprio esqueleto, que nao dependem de oferta nenhuma. Os casos de uma oferta ficam em testes/casos.json dentro da pasta do app, com a mesma forma, e apontam o motor com \"motor\": \"../motor.json\".",
+ "motores": {
+  "minimo": {
+   "versao": 1,
+   "nome": "Minimo",
+   "entradas": [
+    {
+     "id": "cliente_nome",
+     "rotulo": "Nome da cliente",
+     "tipo": "texto",
+     "classe": "P",
+     "obrigatorio": true,
+     "lembrar": true,
+     "opcoes": [],
+     "ajuda": "",
+     "fonte": "B5-p4"
+    }
+   ],
+   "calculos": [],
+   "catalogo": [],
+   "ajustes": [],
+   "bloqueios": [
+    {
+     "id": 2,
+     "quando": "vazio:cliente_nome",
+     "trava": [
+      "emissao"
+     ],
+     "mensagem": "a ficha precisa do nome da cliente",
+     "resolve_com": "escreva o nome da cliente"
+    },
+    {
+     "id": 3,
+     "quando": "a_definir",
+     "trava": [
+      "emissao"
+     ],
+     "mensagem": "ha resposta que ainda esta em a definir",
+     "resolve_com": "responda o que falta"
+    }
+   ],
+   "avisos": [],
+   "saida": {
+    "documentos": [
+     "ficha"
+    ],
+    "campos_obrigatorios": [
+     "cliente_nome"
+    ],
+    "formatos": [
+     "pdf"
+    ],
+    "rotulo_principal": "Metragem do tecido",
+    "unidade_principal": "m"
+   },
+   "nunca": [
+    "decidir no lugar dela"
+   ],
+   "arredondamento": {
+    "passo_m": 0.1,
+    "modo": "cima"
+   }
+  },
+  "saia": {
+   "versao": 1,
+   "nome": "Ficha da Peca",
+   "entradas": [
+    {
+     "id": "cliente_nome",
+     "rotulo": "Nome da cliente",
+     "tipo": "texto",
+     "classe": "P",
+     "obrigatorio": true,
+     "lembrar": true,
+     "opcoes": [],
+     "ajuda": "",
+     "fonte": "B5-p4"
+    },
+    {
+     "id": "modelo",
+     "rotulo": "Modelo-base",
+     "tipo": "opcao",
+     "classe": "P",
+     "obrigatorio": true,
+     "lembrar": false,
+     "opcoes": [
+      "saia-reta",
+      "saia-gode"
+     ],
+     "ajuda": "",
+     "fonte": "N-05"
+    },
+    {
+     "id": "variante",
+     "rotulo": "Variante",
+     "tipo": "opcao",
+     "classe": "P",
+     "obrigatorio": false,
+     "lembrar": false,
+     "opcoes": [
+      "meia-roda",
+      "roda-inteira"
+     ],
+     "ajuda": "",
+     "fonte": "T-16"
+    },
+    {
+     "id": "cintura",
+     "rotulo": "Cintura",
+     "tipo": "medida",
+     "classe": "P",
+     "obrigatorio": false,
+     "lembrar": true,
+     "opcoes": [],
+     "ajuda": "menor perimetro horizontal do abdome",
+     "fonte": "K-01"
+    },
+    {
+     "id": "quadril",
+     "rotulo": "Quadril",
+     "tipo": "medida",
+     "classe": "P",
+     "obrigatorio": false,
+     "lembrar": true,
+     "opcoes": [],
+     "ajuda": "usado na conferencia de largura",
+     "fonte": "T-09"
+    },
+    {
+     "id": "comprimento",
+     "rotulo": "Comprimento da saia",
+     "tipo": "medida",
+     "classe": "P",
+     "obrigatorio": false,
+     "lembrar": false,
+     "opcoes": [],
+     "ajuda": "",
+     "fonte": "R8"
+    },
+    {
+     "id": "largura",
+     "rotulo": "Largura do rolo",
+     "tipo": "opcao",
+     "classe": "P",
+     "obrigatorio": false,
+     "lembrar": true,
+     "opcoes": [
+      "0.90",
+      "1.15",
+      "1.40",
+      "1.50",
+      "nao-sei"
+     ],
+     "ajuda": "a largura do tecido no rolo, em metros",
+     "fonte": "T-10"
+    },
+    {
+     "id": "estampa",
+     "rotulo": "Estampa e pelo do tecido",
+     "tipo": "opcao",
+     "classe": "P",
+     "obrigatorio": false,
+     "lembrar": false,
+     "opcoes": [
+      "lisa",
+      "com-sentido",
+      "xadrez-pequeno",
+      "xadrez-grande"
+     ],
+     "ajuda": "com sentido muda a metragem",
+     "fonte": "T-31"
+    },
+    {
+     "id": "preco_tecido",
+     "rotulo": "Preco do tecido por metro",
+     "tipo": "preco",
+     "classe": "P",
+     "obrigatorio": false,
+     "lembrar": true,
+     "opcoes": [],
+     "ajuda": "R$ por metro",
+     "fonte": "P-02"
+    },
+    {
+     "id": "preco_ziper",
+     "rotulo": "Preco do ziper",
+     "tipo": "preco",
+     "classe": "P",
+     "obrigatorio": false,
+     "lembrar": true,
+     "opcoes": [],
+     "ajuda": "R$ por unidade",
+     "fonte": "P-02"
+    },
+    {
+     "id": "fora_do_custo",
+     "rotulo": "Fora do custo",
+     "tipo": "lista",
+     "classe": "P",
+     "obrigatorio": false,
+     "lembrar": false,
+     "opcoes": [
+      "tecido",
+      "ziper"
+     ],
+     "ajuda": "item que ela nao quer no total",
+     "fonte": "P-01"
+    },
+    {
+     "id": "tecido",
+     "rotulo": "Tecido escolhido",
+     "tipo": "opcao",
+     "classe": "P",
+     "obrigatorio": false,
+     "lembrar": true,
+     "opcoes": [
+      "popeline",
+      "linho",
+      "brim",
+      "la",
+      "viscose"
+     ],
+     "ajuda": "o tecido da lista dela",
+     "fonte": "T-34"
+    }
+   ],
+   "calculos": [],
+   "catalogo": [
+    {
+     "id": "saia-reta",
+     "rotulo": "Saia reta",
+     "variantes": [],
+     "medidas": [
+      "quadril",
+      "comprimento"
+     ],
+     "metragem": {
+      "1.40": "comprimento + 3 + 1",
+      "0.90": "2 * (comprimento + 3 + 1)"
+     },
+     "aviamentos": [],
+     "pontos_croqui": [
+      "cos",
+      "ziper"
+     ],
+     "fonte": "T-09, T-05"
+    },
+    {
+     "id": "saia-gode",
+     "rotulo": "Saia gode",
+     "variantes": [
+      "meia-roda",
+      "roda-inteira"
+     ],
+     "medidas": [
+      "cintura",
+      "comprimento"
+     ],
+     "metragem": {
+      "1.40": "1.5 * comprimento + 50",
+      "0.90": "2 * comprimento + 50"
+     },
+     "aviamentos": [
+      {
+       "id": "ziper",
+       "rotulo": "Ziper 20 cm",
+       "quantidade": 1,
+       "unidade": "un",
+       "fonte": "A-10"
+      }
+     ],
+     "pontos_croqui": [
+      "cos",
+      "ziper"
+     ],
+     "fonte": "T-16, T-17"
+    }
+   ],
+   "ajustes": [
+    {
+     "id": "sentido",
+     "quando": "igual:estampa:com-sentido",
+     "soma_pct": 10,
+     "fonte": "T-31"
+    },
+    {
+     "id": "xadrez-grande",
+     "quando": "igual:estampa:xadrez-grande",
+     "soma_m": 0.5,
+     "fonte": "T-32"
+    }
+   ],
+   "bloqueios": [
+    {
+     "id": 2,
+     "quando": "vazio:cliente_nome",
+     "trava": [
+      "emissao"
+     ],
+     "mensagem": "a ficha precisa do nome da cliente",
+     "resolve_com": "escreva o nome da cliente"
+    },
+    {
+     "id": 3,
+     "quando": "a_definir",
+     "trava": [
+      "emissao"
+     ],
+     "mensagem": "ha resposta que ainda esta em a definir",
+     "resolve_com": "responda o que falta"
+    },
+    {
+     "id": 4,
+     "quando": "medida_faltando",
+     "trava": [
+      "resultado",
+      "emissao"
+     ],
+     "mensagem": "falta medida que o modelo usa",
+     "resolve_com": "meca e informe a medida"
+    },
+    {
+     "id": 7,
+     "quando": "vazio:largura",
+     "trava": [
+      "resultado",
+      "emissao"
+     ],
+     "mensagem": "falta a largura do rolo",
+     "resolve_com": "escolha a largura, ou marque ainda nao sei"
+    },
+    {
+     "id": 8,
+     "quando": "sem_preco",
+     "trava": [
+      "custo"
+     ],
+     "mensagem": "custo não calculado: falta o preco de um item",
+     "resolve_com": "informe o preco ou marque o item fora do custo"
+    }
+   ],
+   "avisos": [
+    {
+     "id": "estimativa",
+     "quando": "sempre",
+     "texto": "Quantidades e custo sao estimativas. Confira no molde antes de comprar e de cortar.",
+     "fonte": "C-11"
+    },
+    {
+     "id": "encolhe",
+     "quando": "um_de:tecido:popeline,linho,brim,la",
+     "texto": "Molhe antes do corte: este tecido encolhe.",
+     "fonte": "T-34"
+    },
+    {
+     "id": "pendurar",
+     "quando": "igual:modelo:saia-gode",
+     "texto": "Pendure a saia de um dia para o outro antes de acertar a barra.",
+     "fonte": "T-24"
+    },
+    {
+     "id": "cintura-maior",
+     "quando": "maior:cintura:quadril",
+     "texto": "A cintura informada e maior que o quadril. Confere?",
+     "fonte": "R8"
+    }
+   ],
+   "saida": {
+    "documentos": [
+     "ficha",
+     "croqui"
+    ],
+    "campos_obrigatorios": [
+     "cliente_nome"
+    ],
+    "formatos": [
+     "pdf",
+     "png"
+    ],
+    "rotulo_principal": "Metragem do tecido",
+    "unidade_principal": "m"
+   },
+   "nunca": [
+    "decidir no lugar dela",
+    "chamar de exato"
+   ],
+   "arredondamento": {
+    "passo_m": 0.1,
+    "modo": "cima"
+   }
+  }
+ },
+ "casos": [
+  {
+   "nome": "entrada obrigatoria comeca em a definir e trava a emissao",
+   "motor": "minimo",
+   "passos": [],
+   "espera": {
+    "bloqueios": [
+     2,
+     3
+    ],
+    "pode_emitir": false
+   }
+  },
+  {
+   "nome": "respondido o obrigatorio, a emissao libera",
+   "motor": "minimo",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ]
+   ],
+   "espera": {
+    "bloqueios": [],
+    "pode_emitir": true
+   }
+  },
+  {
+   "nome": "responder nao muda o estado que recebeu",
+   "motor": "minimo",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ]
+   ],
+   "espera": {
+    "imutavel": true
+   }
+  },
+  {
+   "nome": "medida que falta trava o resultado e diz qual regra precisa dela",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-reta"
+    ],
+    [
+     "largura",
+     "1.40"
+    ]
+   ],
+   "espera": {
+    "bloqueios": [
+     4
+    ],
+    "pode_resultado": false,
+    "pode_emitir": false,
+    "mensagem_contem": "falta medida que o modelo usa",
+    "falta_contem": "quadril"
+   },
+   "_leia": "So o bloqueio da medida. O do preco nao vem junto: nenhum preco falta, o que falta e a medida, e dois blocos vermelhos para uma causa so assustam a toa."
+  },
+  {
+   "nome": "com as medidas do modelo, o resultado libera",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-reta"
+    ],
+    [
+     "quadril",
+     96
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "largura",
+     "1.40"
+    ]
+   ],
+   "espera": {
+    "bloqueios": [
+     8
+    ],
+    "pode_resultado": true,
+    "pode_emitir": true
+   }
+  },
+  {
+   "nome": "medida que o modelo nao usa nao trava nada",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-reta"
+    ],
+    [
+     "quadril",
+     96
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "fora_do_custo",
+     [
+      "tecido",
+      "ziper"
+     ]
+    ]
+   ],
+   "espera": {
+    "bloqueios": [],
+    "falta_vazio": true
+   }
+  },
+  {
+   "nome": "valor fora das opcoes e recusado em vez de entrar calado",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "nao-existe"
+    ]
+   ],
+   "espera": {
+    "erro_contem": "nao-existe"
+   }
+  },
+  {
+   "nome": "saia gode meia roda em 1,40",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ]
+   ],
+   "espera": {
+    "resultado_valor": 1.6,
+    "coluna_usada": "1.40",
+    "premissa_contem": "T-16"
+   }
+  },
+  {
+   "nome": "largura 1,15 usa a coluna de 0,90, que e o lado que sobra tecido",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.15"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ]
+   ],
+   "espera": {
+    "coluna_usada": "0.90",
+    "premissa_contem": "sobra tecido"
+   }
+  },
+  {
+   "nome": "ainda nao sei mostra as quatro larguras e nao chuta uma",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "nao-sei"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ]
+   ],
+   "espera": {
+    "resultado_valor": null,
+    "por_opcao": [
+     "0.90",
+     "1.15",
+     "1.40",
+     "1.50"
+    ],
+    "pode_emitir": true
+   }
+  },
+  {
+   "nome": "sem a largura o resultado nem sai",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ]
+   ],
+   "espera": {
+    "bloqueios": [
+     7,
+     8
+    ],
+    "pode_resultado": false,
+    "resultado_valor": null
+   }
+  },
+  {
+   "nome": "o resultado carrega a fonte da regra que usou",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ]
+   ],
+   "espera": {
+    "premissa_contem": "T-16"
+   }
+  },
+  {
+   "nome": "tecido com sentido soma dez por cento no resultado",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ],
+    [
+     "estampa",
+     "com-sentido"
+    ]
+   ],
+   "espera": {
+    "resultado_valor": 1.8,
+    "premissa_contem": "T-31"
+   }
+  },
+  {
+   "nome": "xadrez grande soma meio metro",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ],
+    [
+     "estampa",
+     "xadrez-grande"
+    ]
+   ],
+   "espera": {
+    "resultado_valor": 2.1,
+    "premissa_contem": "T-32"
+   }
+  },
+  {
+   "nome": "arredonda sempre para cima em passos de dez centimetros",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     75
+    ],
+    [
+     "cintura",
+     72
+    ]
+   ],
+   "espera": {
+    "resultado_valor": 1.7
+   }
+  },
+  {
+   "nome": "item sem preco trava so o total, e a ficha sai",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ],
+    [
+     "preco_tecido",
+     30
+    ]
+   ],
+   "espera": {
+    "bloqueios": [
+     8
+    ],
+    "pode_emitir": true,
+    "pode_resultado": true,
+    "pode_custo": false,
+    "custo_total": null,
+    "custo_texto_contem": "custo não calculado: falta"
+   }
+  },
+  {
+   "nome": "com todos os precos o total sai, item por item",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ],
+    [
+     "preco_tecido",
+     30
+    ],
+    [
+     "preco_ziper",
+     4
+    ]
+   ],
+   "espera": {
+    "bloqueios": [],
+    "pode_custo": true,
+    "custo_total": 52.0,
+    "custo_itens": [
+     "tecido",
+     "ziper"
+    ]
+   }
+  },
+  {
+   "nome": "item marcado fora do custo nao trava o total",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ],
+    [
+     "preco_tecido",
+     30
+    ],
+    [
+     "fora_do_custo",
+     [
+      "ziper"
+     ]
+    ]
+   ],
+   "espera": {
+    "bloqueios": [],
+    "pode_custo": true,
+    "custo_total": 48.0,
+    "custo_itens": [
+     "tecido"
+    ]
+   }
+  },
+  {
+   "nome": "sem o resultado o custo do tecido nem comeca",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "nao-sei"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ],
+    [
+     "preco_tecido",
+     30
+    ],
+    [
+     "preco_ziper",
+     4
+    ]
+   ],
+   "espera": {
+    "custo_total": null,
+    "custo_itens": [
+     "ziper"
+    ],
+    "custo_texto_contem": "o custo sai junto com o número"
+   },
+   "_leia": "O custo nao inventa numero sem a metragem. Mas isso e espera, nao erro: quem diz o que fazer e o bloqueio que segura a metragem. O ziper fica na lista: a quantidade dele vem do modelo e o preco esta la, entao ele nao depende da metragem. So o total e que espera."
+  },
+  {
+   "nome": "o aviso de estimativa sai sempre, desde o primeiro toque",
+   "motor": "saia",
+   "passos": [],
+   "espera": {
+    "aviso_contem": "sao estimativas"
+   }
+  },
+  {
+   "nome": "tecido que encolhe avisa molhar antes do corte",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ],
+    [
+     "tecido",
+     "linho"
+    ]
+   ],
+   "espera": {
+    "aviso_contem": "Molhe antes do corte",
+    "aviso_fonte_contem": "T-34"
+   }
+  },
+  {
+   "nome": "tecido que nao encolhe nao avisa",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ],
+    [
+     "tecido",
+     "viscose"
+    ]
+   ],
+   "espera": {
+    "aviso_nao_contem": "Molhe antes do corte"
+   }
+  },
+  {
+   "nome": "gode avisa pendurar de um dia para o outro",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ]
+   ],
+   "espera": {
+    "aviso_contem": "Pendure a saia",
+    "aviso_fonte_contem": "T-24"
+   }
+  },
+  {
+   "nome": "saia reta nao avisa pendurar",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-reta"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "quadril",
+     96
+    ]
+   ],
+   "espera": {
+    "aviso_nao_contem": "Pendure a saia"
+   }
+  },
+  {
+   "nome": "cintura maior que o quadril pergunta, sem dizer o que e normal",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ],
+    [
+     "quadril",
+     68
+    ]
+   ],
+   "espera": {
+    "aviso_contem": "maior que o quadril",
+    "aviso_nao_contem": "normal"
+   }
+  },
+  {
+   "nome": "cintura menor que o quadril nao pergunta nada",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ],
+    [
+     "quadril",
+     96
+    ]
+   ],
+   "espera": {
+    "aviso_nao_contem": "maior que o quadril"
+   }
+  },
+  {
+   "nome": "aviso nao bloqueia: com aviso na tela a emissao continua livre",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ],
+    [
+     "tecido",
+     "linho"
+    ],
+    [
+     "fora_do_custo",
+     [
+      "tecido",
+      "ziper"
+     ]
+    ]
+   ],
+   "espera": {
+    "bloqueios": [],
+    "pode_emitir": true,
+    "aviso_contem": "Molhe antes do corte"
+   }
+  },
+  {
+   "nome": "a ficha traz o campo obrigatorio pelo rotulo e pelo valor",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ],
+    [
+     "preco_tecido",
+     30
+    ],
+    [
+     "preco_ziper",
+     4
+    ]
+   ],
+   "espera": {
+    "ficha_contem": "Nome da cliente: Ana"
+   }
+  },
+  {
+   "nome": "a ficha traz a fonte do numero, que e o que separa isto de uma calculadora",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ],
+    [
+     "preco_tecido",
+     30
+    ],
+    [
+     "preco_ziper",
+     4
+    ]
+   ],
+   "espera": {
+    "ficha_contem": "T-16"
+   }
+  },
+  {
+   "nome": "a ficha repete o que o sistema nunca faz",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ],
+    [
+     "preco_tecido",
+     30
+    ],
+    [
+     "preco_ziper",
+     4
+    ]
+   ],
+   "espera": {
+    "ficha_contem": "decidir no lugar dela"
+   }
+  },
+  {
+   "nome": "a ficha diz o que falta no custo em vez de um total pela metade",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "variante",
+     "meia-roda"
+    ],
+    [
+     "largura",
+     "1.40"
+    ],
+    [
+     "comprimento",
+     70
+    ],
+    [
+     "cintura",
+     72
+    ],
+    [
+     "preco_tecido",
+     30
+    ]
+   ],
+   "espera": {
+    "ficha_contem": "custo não calculado: falta"
+   }
+  },
+  {
+   "nome": "sem modelo escolhido o custo nao diz zero: zero e um total falso",
+   "motor": "saia",
+   "passos": [],
+   "espera": {
+    "custo_total": null,
+    "custo_texto_contem": "o custo sai junto com o número"
+   },
+   "_leia": "Zero continua proibido. A frase e de espera porque quem cobra a escolha do modelo e o bloqueio do modelo."
+  },
+  {
+   "nome": "voltar para a opcao vazia desfaz a resposta",
+   "motor": "saia",
+   "passos": [
+    [
+     "cliente_nome",
+     "Ana"
+    ],
+    [
+     "modelo",
+     "saia-gode"
+    ],
+    [
+     "modelo",
+     "a definir"
+    ]
+   ],
+   "espera": {
+    "pode_emitir": false,
+    "mensagem_contem": "em a definir"
+   },
+   "_leia": "O motor recusava `a definir` numa pergunta de opcao, porque nao esta na lista de opcoes. O app engolia o erro: a lista mostrava a opcao vazia e a resposta velha continuava guardada por dentro."
+  }
+ ]
+}

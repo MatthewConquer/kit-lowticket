@@ -1,0 +1,10 @@
+[Unit]
+Description=Limpeza diária dos agentes
+[Service]
+Type=oneshot
+User=agentes
+Environment=AGENTES_ENV=/home/agentes/agentes.env
+Environment=HOME=/home/agentes
+ExecStart=/usr/bin/python3 /home/agentes/agentes/manutencao/limpar.py
+StandardOutput=append:/home/agentes/agentes/logs/limpeza.log
+StandardError=append:/home/agentes/agentes/logs/limpeza.log

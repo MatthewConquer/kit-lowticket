@@ -1,0 +1,6 @@
+# Os cofres de estilo sao repositorios proprios (um por pessoa); o motor nunca os versiona.
+estilos/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

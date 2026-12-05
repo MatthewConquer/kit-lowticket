@@ -1,0 +1,10 @@
+{
+ "_nota": "EXEMPLO de ticket. Copie para fila/<id>.json (sem o _ na frente) para entrar na fila.",
+ "id": "flashcards-caprinos",
+ "oferta": "MODELAGEM - FlashCards Caprinos",
+ "fluxo": "_exemplo",
+ "prioridade": 1,
+ "entrada": {"concorrente_url": "https://exemplo.com/pagina-do-concorrente", "observacoes": "mesma linha visual das Cartilhas de Poda"},
+ "estado": "pendente",
+ "passo": 0
+}

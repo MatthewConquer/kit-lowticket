@@ -1,0 +1,77 @@
+{
+ "_leia": "O esquema do motor.json. É dado, não código: quem valida (construcao/motor_json.py) percorre este arquivo, e quem escreve o motor.json (o passo motor-json do fluxo) lê o mesmo arquivo. Uma fonte da verdade só. Tipos: str, int, num, bool, lista, objeto. 'um_de' limita os valores; 'recusa' dá a frase para um valor específico; 'vazio_vale' deixa a lista ou o texto vir vazio. A 'secao' da entrada e opcional e decide quantas telas o app tem: uma secao, um passo; as entradas de uma secao ficam juntas na lista e, sem secao declarada em nenhuma, o app e uma tela so. O 'mostrar_quando' e opcional e esconde a pergunta enquanto a condicao for falsa; medida nao precisa dele, porque o app ja mostra so as medidas que o modelo escolhido usa.",
+ "topo": {
+  "versao": {"tipo": "int", "igual": 1, "recusa_outro": "só 1"},
+  "nome": {"tipo": "str"},
+  "entradas": {"tipo": "lista", "item": "entrada", "vazio_vale": true},
+  "calculos": {"tipo": "lista", "item": "calculo", "vazio_vale": true},
+  "catalogo": {"tipo": "lista", "item": "modelo", "vazio_vale": true},
+  "ajustes": {"tipo": "lista", "item": "ajuste", "vazio_vale": true},
+  "bloqueios": {"tipo": "lista", "item": "bloqueio", "vazio_vale": true},
+  "avisos": {"tipo": "lista", "item": "aviso", "vazio_vale": true},
+  "saida": {"tipo": "objeto", "campos": {
+   "documentos": {"tipo": "lista"},
+   "campos_obrigatorios": {"tipo": "lista", "vazio_vale": true},
+   "formatos": {"tipo": "lista"},
+   "rotulo_principal": {"tipo": "str"},
+   "unidade_principal": {"tipo": "str"}}},
+  "nunca": {"tipo": "lista"},
+  "arredondamento": {"tipo": "objeto", "campos": {
+   "passo_m": {"tipo": "num"},
+   "modo": {"tipo": "str", "um_de": ["cima"], "recusa_outro": "só \"cima\""}}}
+ },
+ "itens": {
+  "entrada": {
+   "id": {"tipo": "str"},
+   "rotulo": {"tipo": "str"},
+   "secao": {"tipo": "str", "opcional": true},
+   "mostrar_quando": {"tipo": "str", "opcional": true},
+   "tipo": {"tipo": "str", "um_de": ["opcao", "medida", "preco", "texto", "data", "lista"]},
+   "classe": {"tipo": "str", "um_de": ["P", "S"],
+              "recusa": {"C": "\"C\" não é entrada, é cálculo"}},
+   "obrigatorio": {"tipo": "bool"},
+   "lembrar": {"tipo": "bool"},
+   "opcoes": {"tipo": "lista", "vazio_vale": true},
+   "ajuda": {"tipo": "str", "vazio_vale": true},
+   "fonte": {"tipo": "str"}
+  },
+  "calculo": {
+   "id": {"tipo": "str"},
+   "rotulo": {"tipo": "str"},
+   "formula": {"tipo": "str"},
+   "depende_de": {"tipo": "lista", "vazio_vale": true},
+   "fonte": {"tipo": "str"},
+   "unidade": {"tipo": "str", "vazio_vale": true}
+  },
+  "modelo": {
+   "id": {"tipo": "str"},
+   "rotulo": {"tipo": "str"},
+   "variantes": {"tipo": "lista", "vazio_vale": true},
+   "medidas": {"tipo": "lista"},
+   "metragem": {"tipo": "objeto"},
+   "aviamentos": {"tipo": "lista", "vazio_vale": true},
+   "pontos_croqui": {"tipo": "lista", "vazio_vale": true},
+   "fonte": {"tipo": "str"}
+  },
+  "ajuste": {
+   "id": {"tipo": "str"},
+   "quando": {"tipo": "str"},
+   "soma_pct": {"tipo": "num", "opcional": true},
+   "soma_m": {"tipo": "num", "opcional": true},
+   "fonte": {"tipo": "str"}
+  },
+  "bloqueio": {
+   "id": {"tipo": "int"},
+   "quando": {"tipo": "str"},
+   "trava": {"tipo": "lista", "cada_um_de": ["emissao", "resultado", "custo"]},
+   "mensagem": {"tipo": "str"},
+   "resolve_com": {"tipo": "str"}
+  },
+  "aviso": {
+   "id": {"tipo": "str"},
+   "quando": {"tipo": "str"},
+   "texto": {"tipo": "str"},
+   "fonte": {"tipo": "str"}
+  }
+ }
+}

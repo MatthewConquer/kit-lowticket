@@ -1,0 +1,23 @@
+{
+ "nome": "refazer-imagens-entregavel",
+ "avisar_passos": false,
+ "preambulo": "Refaz as imagens do entregavel a partir dos prompts que ja estao em Entregavel/prompts. Nenhum prompt e reescrito aqui: eles sao a fonte de verdade e chegaram prontos. O que este fluxo faz e gerar a imagem de cada um e depois conferir em lote, refazendo o que reprovar. Pasta da oferta: {oferta_dir}.",
+ "passos": [
+  {
+   "nome": "imagens-entregavel",
+   "tipo": "codex",
+   "pasta": "Entregavel",
+   "timeout": 28800,
+   "aviso": "refazendo as imagens do entregável no Codex (as antigas vão para saida/_substituidas)",
+   "refazer": true
+  },
+  {
+   "nome": "conferir-entregavel",
+   "tipo": "codex",
+   "pasta": "Entregavel",
+   "conferir": true,
+   "timeout": 14400,
+   "aviso": "conferindo o entregável em lote e refazendo as reprovadas"
+  }
+ ]
+}

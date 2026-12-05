@@ -1,0 +1,102 @@
+{
+ "_leia": "Consolidado de exemplo do coletor da Biblioteca (coletor/saida/biblioteca.json), inventado a mao para os testes do garimpo/fonte_meta.py. Nenhum teste toca a rede: este arquivo faz o papel da coleta. Tres paginas de destino de proposito: uma com duas contas e tres criativos (escalando), uma com uma conta e um criativo (rodando), e uma com largura mas 40 dias no ar (rodando, porque ja esta estabelecida). Um anuncio sem destino externo entra para provar que ele e descartado.",
+ "generatedAt": "2026-12-03T23:41:08.000Z",
+ "sourceFiles": ["biblioteca.json"],
+ "keywordOrder": ["receita fit", "bordado"],
+ "counts": {"receita fit": 5, "bordado": 2},
+ "total": 7,
+ "targetPerKeyword": 25,
+ "blockedAds": [],
+ "blockedPages": [],
+ "history": [],
+ "data": {
+  "receita fit": [
+   {
+    "keyword": "receita fit",
+    "id": "1001",
+    "page": "Cozinha da Marta",
+    "startDateText": "20 de novembro de 2026",
+    "days": 13,
+    "text": "Descubra o metodo das 300 receitas fit que cabem na air fryer. Acesso imediato ao PDF.",
+    "dest": "https://www.cozinhadamarta.exemplo.com/receitas-fit/?utm_source=fb&fbclid=abc",
+    "destText": "Saiba mais",
+    "library": "https://www.facebook.com/ads/library/?id=1001",
+    "media": {"type": "video", "url": "https://video.exemplo.com/v/t42/1001.mp4", "poster": "https://scontent.exemplo.com/v/1001.jpg", "thumbnail": "https://scontent.exemplo.com/v/1001.jpg", "source": "graphql"}
+   },
+   {
+    "keyword": "receita fit",
+    "id": "1002",
+    "page": "Cozinha da Marta",
+    "startDateText": "27 de novembro de 2026",
+    "days": 6,
+    "text": "Aprenda a montar o prato da semana em 20 minutos. Material completo para imprimir.",
+    "dest": "https://cozinhadamarta.exemplo.com/receitas-fit",
+    "destText": "Comprar",
+    "library": "https://www.facebook.com/ads/library/?id=1002",
+    "media": {"type": "video", "url": "https://video.exemplo.com/v/t42/1002.mp4", "poster": "", "thumbnail": "", "source": "graphql"}
+   },
+   {
+    "keyword": "receita fit",
+    "id": "1003",
+    "page": "Receitas que Funcionam",
+    "startDateText": "1 de dezembro de 2026",
+    "days": 2,
+    "text": "Aprenda a montar o prato da semana em 20 minutos. Material completo para imprimir.",
+    "dest": "https://cozinhadamarta.exemplo.com/receitas-fit/",
+    "destText": "Comprar",
+    "library": "https://www.facebook.com/ads/library/?id=1003",
+    "media": {"type": "image", "url": "https://scontent.exemplo.com/v/1003.jpg", "poster": "", "thumbnail": "https://scontent.exemplo.com/v/1003.jpg", "source": "graphql"}
+   },
+   {
+    "keyword": "receita fit",
+    "id": "1004",
+    "page": "Marmita Pronta",
+    "startDateText": "1 de dezembro de 2026",
+    "days": 2,
+    "text": "Protocolo de marmitas congeladas, 90 receitas em PDF. Garanta seu acesso.",
+    "dest": "https://pay.kiwify.com.br/marmita-pronta",
+    "destText": "Comprar",
+    "library": "https://www.facebook.com/ads/library/?id=1004",
+    "media": {"type": "image", "url": "https://scontent.exemplo.com/v/1004.jpg", "poster": "", "thumbnail": "https://scontent.exemplo.com/v/1004.jpg", "source": "graphql"}
+   },
+   {
+    "keyword": "receita fit",
+    "id": "1005",
+    "page": "Sem Destino Externo",
+    "startDateText": "2 de dezembro de 2026",
+    "days": 1,
+    "text": "Chama no direct que eu te explico o metodo.",
+    "dest": "",
+    "destText": "",
+    "library": "https://www.facebook.com/ads/library/?id=1005",
+    "media": null
+   }
+  ],
+  "bordado": [
+   {
+    "keyword": "bordado",
+    "id": "2001",
+    "page": "Atelie Exemplo",
+    "startDateText": "24 de outubro de 2026",
+    "days": 40,
+    "text": "Curso de bordado a mao do zero, 120 riscos prontos para imprimir.",
+    "dest": "https://atelieexemplo.exemplo.com/bordado-do-zero",
+    "destText": "Saiba mais",
+    "library": "https://www.facebook.com/ads/library/?id=2001",
+    "media": {"type": "video", "url": "https://video.exemplo.com/v/t42/2001.mp4", "poster": "https://scontent.exemplo.com/v/2001.jpg", "thumbnail": "https://scontent.exemplo.com/v/2001.jpg", "source": "graphql"}
+   },
+   {
+    "keyword": "bordado",
+    "id": "2002",
+    "page": "Bordado Facil",
+    "startDateText": "30 de outubro de 2026",
+    "days": 34,
+    "text": "Treinamento de bordado com 120 riscos. Acesso imediato.",
+    "dest": "https://atelieexemplo.exemplo.com/bordado-do-zero?src=ig",
+    "destText": "Saiba mais",
+    "library": "https://www.facebook.com/ads/library/?id=2002",
+    "media": {"type": "video", "url": "https://video.exemplo.com/v/t42/2002.mp4", "poster": "", "thumbnail": "", "source": "graphql"}
+   }
+  ]
+ }
+}

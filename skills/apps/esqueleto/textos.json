@@ -1,0 +1,21 @@
+{
+ "_leia": "As palavras da tela, no idioma da oferta. Este arquivo é o padrão em português que vem com o esqueleto; o montador do fluxo troca por um no idioma da oferta. Nenhuma palavra do que a oferta vende entra aqui: isso mora todo no motor.json, e um teste do repo reprova se vazar para cá. Nenhuma frase daqui fala do app para quem o comprou: sem versão, sem \"em breve\", sem mandar falar com alguém.",
+ "subtitulo": "Responda e o resultado sai ao lado, com a fonte de cada número.",
+ "resultado": "Resultado",
+ "custo": "Custo do material",
+ "avisos": "Repare nisto",
+ "premissas": "De onde saiu o número",
+ "falta": "O que falta",
+ "sem_numero": "o número sai quando o que falta acima for respondido",
+ "emitir": "Emitir os documentos",
+ "nota_dados": "As suas respostas ficam neste aparelho e não saem dele.",
+ "escolha_vazia": "ainda não escolhi",
+ "controle_desconhecido": "este campo não aparece aqui",
+ "medida_invalida": "a medida precisa ser um número maior que zero",
+ "preco_invalido": "o preço não pode ser negativo",
+ "falhou_carregar": "Abra este app pelo endereço que você recebeu. Aberto direto do arquivo, o navegador bloqueia a leitura dos dados dele.",
+ "nao_estou_guardando": "Este navegador não está guardando as suas respostas: se fechar esta página, elas se perdem.",
+ "subtitulo_celular": "O resultado sai na barra de baixo.",
+ "ver_resultado": "ver tudo",
+ "fechar": "fechar"
+}

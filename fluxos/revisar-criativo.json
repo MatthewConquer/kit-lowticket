@@ -1,0 +1,62 @@
+{
+ "nome": "revisar-criativo",
+ "avisar_passos": false,
+ "preambulo": "Você é o {agente}, produtor de criativos de vídeo da oferta em {oferta_dir}. O criativo em produção está em {oferta_dir}/{criativo} (copy.txt é a narração, já gravada e transcrita). Os takes do operador estão em {oferta_dir}/Criativos/takes, inventariados em Criativos/takes/_inventario (takes.json com duração, resolução e HDR de cada um; quadros/ com 3 quadros por take; folha-contato.jpg). Siga a skill criativo-video-perfeito (~/.claude/skills/criativo-video-perfeito: SKILL.md e references/padrao-criativo.md são a regra) sem perguntar nada a ninguém. Não use internet. Não crie arquivos além dos pedidos no passo. Caminhos sempre relativos à pasta da oferta.",
+ "passos": [
+  {
+   "nome": "legendas",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/criativo_passo.py",
+    "{oferta_dir}",
+    "{criativo}",
+    "legendas"
+   ],
+   "aviso": "regerando as legendas",
+   "sincronizar": false
+  },
+  {
+   "nome": "renderizar",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/criativo_passo.py",
+    "{oferta_dir}",
+    "{criativo}",
+    "renderizar"
+   ],
+   "aviso": "re-renderizando com o take trocado",
+   "sincronizar": false,
+   "timeout": 5400
+  },
+  {
+   "nome": "validar",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/criativo_passo.py",
+    "{oferta_dir}",
+    "{criativo}",
+    "validar"
+   ],
+   "aviso": "validando o MP4 revisado",
+   "sincronizar": false,
+   "timeout": 3600,
+   "tentativas": 0
+  },
+  {
+   "nome": "entrega",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/criativo_passo.py",
+    "{oferta_dir}",
+    "{criativo}",
+    "entrega"
+   ],
+   "aviso": "registrando no ENTREGA.md",
+   "sincronizar": true
+  }
+ ]
+}

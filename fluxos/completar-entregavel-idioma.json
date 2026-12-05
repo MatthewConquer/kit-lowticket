@@ -1,0 +1,56 @@
+{
+ "nome": "completar-entregavel-idioma",
+ "avisar_passos": false,
+ "preambulo": "Você é o {agente}, construtor de ofertas low ticket da Metodologia MVT, trabalhando sozinho e sem perguntar nada a ninguém: toda decisão é sua, dentro das regras abaixo. Pasta da oferta: {oferta_dir} (grave tudo nela; nada fora dela). Já existem nela: 00-origem/ (01-tabelas.md com as duas tabelas extraídas da página do concorrente, 02-triagem.md, 03-modelagens.md, pagina.txt com a copy inteira da página do concorrente, imagens.txt), persona.md e persona.json (a persona Tier A que o operador aprovou; é ela que a oferta atende), ORIGEM.md (URL, status na fonte do garimpo e textos dos anúncios do concorrente). Método: modelagem por Comunicação, mecanismo e formato do concorrente mantidos, persona trocada pela aprovada. Skills instaladas em ~/.claude/skills; invoque cada uma pelo nome quando o passo pedir. Regras da casa, sem exceção: copy sem travessão (vírgula, dois-pontos ou parênteses); nenhum número inventado em entregável (dado técnico só de fonte que você conhece, e todo número que não veio da tabela do concorrente vai listado no LEIA-ME); toda geração de imagem sai como pasta pronta para o Codex pela skill pacote-codex (prompts/ anexos/ saida/ PROMPT-CODEX.txt LEIA-ME.txt, cabeçalho de 5 linhas, nome de saída igual ao que a página usa), nunca prompt solto; caminhos sempre relativos à pasta da oferta ou via variável OFERTAS_DIR, nunca C:\\Users; não use internet, WebFetch nem WebSearch (o que precisa está na pasta e nas skills); não crie pastas nem arquivos além dos pedidos em cada passo; quando um passo terminar, o arquivo de saída esperado tem que existir. Se ORIGEM.md desta oferta disser 'Modo: latam', a oferta é LATAM: todo texto de entregável, bônus e capas em espanhol (México), decimal por ponto, sem palavra em português, no estilo já registrado em docs/07-estilo.md.",
+ "passos": [
+  {
+   "nome": "traduzir-restante",
+   "tipo": "claude",
+   "max_turnos": 150,
+   "timeout": 14400,
+   "aviso": "traduzindo as páginas restantes do entregável",
+   "prompt": "O operador verificou a página e liberou o ENTREGÁVEL COMPLETO desta versão em {idioma_nome}. ATENÇÃO, LEIA ANTES DE COMEÇAR: esta oferta é uma TRADUÇÃO, e as páginas que faltam NÃO precisam ser escritas, porque já existem. O motor src/entregavel/conteudo.py já tem TODAS as páginas do índice (docs/08-entregavel.md), mas só as da primeira fase foram traduzidas; as outras continuam no idioma da origem. Seu trabalho é TRADUZIR as que faltam: não reescreva página nenhuma, não invente página nova, não mude a contagem do índice e não troque o estilo. Traduza para {idioma_nome} todo o texto desenhado das páginas que ainda estão no idioma antigo em src/entregavel/conteudo.py, com os rótulos de bloco de {rotulos} quando existir e o vocabulário de docs/10-traducao.md, no mesmo tom e no mesmo tratamento que as páginas já traduzidas usam. Depois tire do build o filtro que limita a montagem às páginas da primeira fase (src/entregavel/build.py monta só a lista da fase; ele tem que passar a gerar um prompt por página do índice) e rode python3 src/entregavel/build.py. NUNCA edite um .txt de prompt na mão: o motor é conteudo.py mais build.py, e um .txt editado some no build seguinte. TRÊS TRAVAS, confira as três antes de fechar o passo. (1) NENHUM NÚMERO MUDA em relação à origem, que está em {origem_dir}: o conjunto de números de cada página tem que ser igual ao da mesma página lá, só o separador decimal segue o país (decimal por {decimal}); se um número mudar, pare e conserte antes de seguir. (2) Os prompts das páginas da primeira fase continuam BYTE A BYTE iguais aos que já estavam em Entregavel/prompts/, porque as imagens delas já existem em Entregavel/saida/ e não vão ser regeradas; se o build mexeu num deles, descubra por quê e conserte. (3) Nenhuma palavra do idioma antigo sobrou em prompt nenhum, e o cabeçalho de cada um diz 'Idioma: {idioma_nativo}; nenhum texto em outro idioma'. Atualize docs/08-entregavel.md com o índice em {idioma_nome} e a contagem final, e Entregavel/LEIA-ME.txt com os números a conferir. REGRA DE NOME DE SAÍDA: toda página do entregável salva DIRETO em Entregavel/saida/NNN-slug.png (numeração de 3 dígitos do produto final); nunca em subpastas (nada de saida/carrossel/ ou saida/libro/), porque o painel, o carrossel da página e o PDF leem Entregavel/saida/.",
+   "saida_esperada": [
+    "Entregavel/PROMPT-CODEX.txt"
+   ],
+   "saida_nova": true
+  },
+  {
+   "nome": "imagens-entregavel",
+   "tipo": "codex",
+   "pasta": "Entregavel",
+   "timeout": 28800,
+   "aviso": "gerando o entregável completo no Codex (dorme quando a barra acaba)"
+  },
+  {
+   "nome": "conferir-entregavel",
+   "tipo": "codex",
+   "pasta": "Entregavel",
+   "conferir": true,
+   "timeout": 14400,
+   "aviso": "conferindo o entregável em lote e refazendo as reprovadas"
+  },
+  {
+   "nome": "gerar-pdfs",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "montando os PDFs",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/gerar_pdfs.py",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "entrega",
+   "tipo": "claude",
+   "max_turnos": 80,
+   "aviso": "entregável completo: fechando",
+   "prompt": "Atualize ENTREGA.md: o entregável completo foi gerado; conte os arquivos reais em Entregavel/saida/ contra o índice, liste faltas de _falhas.txt se houver, e mantenha as demais seções. Sem inventar nada.",
+   "saida_esperada": [
+    "ENTREGA.md"
+   ],
+   "saida_nova": true
+  }
+ ]
+}

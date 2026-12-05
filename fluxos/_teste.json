@@ -1,0 +1,7 @@
+{"nome": "_teste", "preambulo": "Você é o {agente} na oferta {oferta}, pasta {oferta_dir}.",
+ "passos": [
+  {"nome": "script-a", "tipo": "script", "cmd": ["python", "-c", "import os; os.makedirs('docs', exist_ok=True); open('docs/a.txt','w').write('{entrada[nome]}')"], "saida_esperada": ["docs/a.txt"]},
+  {"nome": "claude-ola", "tipo": "claude", "max_turnos": 6, "prompt": "Crie o arquivo docs/ola.txt contendo apenas a palavra ola. Não faça mais nada e não pergunte nada.", "saida_esperada": ["docs/ola.txt"]},
+  {"nome": "pergunta", "tipo": "humano", "pergunta": "Qual o ISBN da oferta {oferta}?"},
+  {"nome": "script-b", "tipo": "script", "cmd": ["python", "-c", "open('docs/b.txt','w').write('{respostas[pergunta]}')"], "saida_esperada": ["docs/b.txt"]}
+ ]}

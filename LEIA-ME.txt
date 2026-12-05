@@ -1,0 +1,84 @@
+ESTEIRA DE AGENTES AUTÔNOMOS DE OFERTA LOW TICKET · mapa do motor
+
+O que é: um laço em Python que roda na VPS 24/7, pega tickets de uma fila e executa um fluxo passo a
+passo usando o Claude Code (login do plano) para texto e o Codex CLI (login do ChatGPT) para imagens.
+Sem API. Para instalar, leia o INSTALAR.md, da seção 0 em diante (ela é como baixar o kit, por git
+clone ou pelo pacote .zip, e pô-lo em /home/agentes/agentes); para saber o que é isto, o README.md.
+
+As skills de método VÊM neste pacote, em `skills/`: 23 com SKILL.md mais a pasta `apps/`,
+que é o esqueleto do app de upsell. O instalar.sh (seção 7b) liga cada uma em
+~/.claude/skills de cada conta do Claude. O que NÃO vem é o CONTEÚDO (templates de página,
+estilos de entregável, acervo de mockups): esse vem do site público do arsenal, e a seção 6
+do INSTALAR.md ensina como baixar.
+Sem elas o motor sobe e a fila anda, mas o passo de texto termina sem a saída esperada e o ticket
+para ali, sem erro. A lista e onde cada passo para: docs/SKILLS-NECESSARIAS.md.
+
+Pastas e arquivos da raiz
+  despachante.py       sobe um agente por ticket, com os tetos MAX_AGENTES / MAX_CONSTRUCOES /
+                       MAX_GARIMPO / MAX_REFAZER / MAX_CODEX e os pisos MEM_MINIMA_MB / DISCO_MINIMO_GB
+  agente.py            executa UM ticket do início ao fim (agente.py --ticket <id>)
+  motor/               config (lê o agentes.env), claude_cli, codex_cli, contas, limites (detecta
+                       barra vazia), telegram, notificações, drive
+  fluxos/<nome>.json   o fluxo: preâmbulo + passos. Tipos: claude | codex | humano | script.
+                       Veja _exemplo.json (a forma) e _teste.json (os quatro passos da primeira rodada)
+  fila/<id>.json       um ticket por oferta (estado, passo atual, histórico). Veja _exemplo.json
+  garimpo/             a seleção diária de concepções e a entrada à mão (adicionar.py)
+  coletor/             o coletor da Biblioteca de Anúncios da Meta (Node + playwright-core)
+  construcao/          o que os passos de script fazem: página, bumps, mockups, carrossel, criativos
+  painel/              o painel do operador (servidor.py); os dados de tela ficam em painel/dados/
+  manutencao/          logar-conta.sh, recarregar.sh, limpar.py e as rotinas de manutenção
+  docs/systemd/        as unidades de serviço e os timers
+  logs/<id>.log        prompt e resposta de cada passo;  logs/<serviço>.out  a saída do serviço
+  fila.py              mostra o estado da fila
+  responder.py <id> "texto"   responde um passo humano sem Telegram
+  rodar_testes.py      a suíte
+
+Regras do motor
+  - os passos saem na ordem do fluxo: texto antes de imagem, e imagem de checkout e de página antes
+    do entregável grande
+  - limite do Claude ou do Codex: não falha, dorme (lê "resets in/at" quando a mensagem diz) e retoma
+  - cada passo concluído fica salvo no ticket: queda de energia, reinício ou motor novo retomam do ponto
+  - passo com saida_esperada só conta como feito se o arquivo existir
+  - passo humano: manda a pergunta no Telegram e libera o agente para outro ticket; responda com
+    "<id>: <resposta>" no chat (ou por responder.py) e o ticket volta sozinho para a fila
+  - a cada ciclo, o que for clone git é atualizado (as skills, o cofre de estilos, o arsenal e este
+    repositório); se o motor mudou, o processo reinicia. O que não existe é ignorado
+  - a saída de cada passo é sincronizada para o Google Drive quando há remoto rclone "drive"
+    configurado e DRIVE_PASTA preenchida
+
+Fluxos (fluxos/)
+  avaliar-concepcao     o garimpo do dia: página do concorrente baixada, extração da tabela da
+                        concepção, triagem, personas alternativas, e a concepção publicada no painel
+  construir-oferta      fase 1, depois da sua aprovação: tabelas, validação, bônus, order bumps (os
+                        ativos do checkout do concorrente mais os seus; você escolhe no painel), copy,
+                        página HTML, estilo do concorrente ingerido no cofre, páginas da primeira fase
+                        do entregável, mockups, depoimentos, página montada
+  completar-entregavel  fase 2, liberada por você no painel (/construcoes) depois de ver a página
+  produzir-bonus        fase 3, liberada por você depois de ver página e entregável
+  produzir-bumps        liberada no cartão Order bumps: entregável e capa 1:1 só dos bumps marcados
+  produzir-criativos    fase 4 (painel /criativos/<id>): takes por link do Drive (rclone) ou upload,
+                        copy colada por você, um ticket criat-<id>-NN por vídeo (narração, limpeza,
+                        timeline, legendas, render, QA)
+  revisar-criativo      troca de um take num trecho, pelo painel: re-render e QA, sem mexer no resto
+  escrever-copy-criativo / refazer-copy-criativo   a copy dos criativos, e refazê-la
+  produzir-ugc          as peças de UGC
+  projetar-upsell       o upsell da oferta
+  construir-idioma / levar-idioma / completar-entregavel-idioma / produzir-bonus-idioma
+                        a mesma oferta em outro idioma, peça por peça
+  traduzir-bumps-ptbr   os bumps de volta para o português
+  refazer-bumps / refazer-mockups / refazer-imagens-entregavel
+                        manutenção de oferta pronta, sem reconstruir tudo
+
+Operar
+  fila:       copie fila/_exemplo.json para fila/<id>.json, ajuste e salve. O despachante pega em
+              até um minuto. Para segurar, reordenar ou cancelar, use a tela /fila do painel
+  parar:      systemctl stop despachante   (não mata agente que já está rodando)
+  ver:        tail -f logs/<id>.log   |   journalctl -u despachante -f   |   python3 fila.py
+  mais agentes: é o teto no agentes.env (MAX_AGENTES e companhia) e um restart do despachante,
+              não serviço novo
+  Codex em lotes: pacote com mais de LOTE_CODEX peças pendentes (padrão 40) vira N chats paralelos
+              na mesma pasta; MAX_CODEX (padrão 4) limita quantos rodam ao mesmo tempo.
+              Lembre: o Codex tem UMA barra, da conta inteira
+  garimpo:    python3 garimpo/selecionar.py --fonte meta   (uma vez por dia, pelo garimpo.timer)
+              python3 garimpo/adicionar.py <url>           (uma oferta à mão, fora do lote)
+  segredos:   só no ~/agentes.env do servidor, com chmod 600. Nunca no git, nunca no chat

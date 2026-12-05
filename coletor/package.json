@@ -1,0 +1,14 @@
+{
+  "name": "coletor-biblioteca-meta",
+  "version": "1.0.0",
+  "description": "Coleta direta na Biblioteca de Anuncios da Meta: filtra destino site/landing/checkout, indexa a midia do criativo e monta o consolidado que o garimpo le.",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/relatorio.test.cjs tests/remover.test.cjs tests/coletar.test.cjs",
+    "coletar": "node coletar.js",
+    "revisar": "node revisar.js"
+  },
+  "dependencies": {
+    "playwright-core": "^1.47.0"
+  }
+}

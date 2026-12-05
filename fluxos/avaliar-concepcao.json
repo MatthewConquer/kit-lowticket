@@ -1,0 +1,104 @@
+{
+ "nome": "avaliar-concepcao",
+ "avisar_passos": false,
+ "preambulo": "Você é o {agente}, um analista de ofertas low ticket da Metodologia MVT trabalhando sozinho, sem perguntar nada a ninguém. Pasta de trabalho: {oferta_dir} (grave tudo nela, nada fora). A página do concorrente JÁ FOI BAIXADA em pagina.txt (texto visível) e imagens.txt: NÃO acesse a internet, não use WebFetch nem WebSearch, não abra URL nenhuma; trabalhe só com os arquivos da pasta e com o que vem abaixo. Dados do garimpo sobre esta concepção: URL {entrada[url]} | status na Meta: {entrada[status]} | score {entrada[score]} | dias no ar {entrada[dias]} | operador {entrada[operador]} | textos dos anúncios: {entrada[anuncios_txt]}. Não crie pastas nem arquivos além dos pedidos em cada passo. Regras da casa: copy sem travessão; nada inventado (o que a página não diz fica marcado [não explícito]); persona é camada de comportamento, não uma pessoa única.",
+ "passos": [
+  {
+   "nome": "baixar-pagina",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/garimpo/baixar_pagina.py",
+    "{entrada[url]}",
+    "{oferta_dir}"
+   ],
+   "saida_esperada": [
+    "pagina.txt"
+   ],
+   "tentativas": 1
+  },
+  {
+   "nome": "baixar-imagens",
+   "tipo": "script",
+   "tentativas": 1,
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/baixar_imagens.py",
+    "{oferta_dir}",
+    "{entrada[url]}"
+   ],
+   "saida_esperada": [
+    "imagens/_lista.txt"
+   ],
+   "rc_ok": [
+    2
+   ]
+  },
+  {
+   "nome": "extrair-tabelas",
+   "tipo": "claude",
+   "max_turnos": 30,
+   "prompt": "Use a skill extrator-tabela-concepcao sobre a copy que está em pagina.txt (leia o arquivo inteiro; a lista de imagens está em imagens.txt e ajuda a ver mockups, bônus e depoimentos). Entregue a Tabela da Concepção (19 campos), a Tabela da Oferta (11 campos), a Leitura Estratégica Rápida, as Brechas de Vantagem e o Próximo Passo, exatamente no formato da skill, e grave tudo em 01-tabelas.md. Nada de campo vazio; inferências marcadas. A página de vendas não mostra o checkout: não escreva nada sobre order bump ou upsell do concorrente, nem que tem, nem que não tem, nem quantos, nem como brecha.",
+   "saida_esperada": [
+    "01-tabelas.md"
+   ]
+  },
+  {
+   "nome": "triagem",
+   "tipo": "claude",
+   "max_turnos": 20,
+   "prompt": "Leia 01-tabelas.md e os dados do garimpo do preâmbulo. Decida se esta concepção merece modelagem, respondendo a quatro perguntas com evidência. (1) DEMANDA: se o status é escalando ou rodando, use os sinais (score, dias no ar, anúncios) como prova de procura. Se o status é PARADA ou MANUAL (adicionada à mão pelo operador, que já a achou promissora), não existe sinal de anúncio por definição e isso NÃO conta contra: a parada entra justamente como ideia boa que o dono não aproveitou; julgue a demanda pela concepção em si (tamanho e recorrência da dor, quantas pessoas vivem essa situação, se já compram material parecido) e pela qualidade da oferta (headline, composição, bônus, preço). (2) MODELÁVEL: dá para modelar mudando persona/mecanismo/formato sem perder o que faz a oferta converter? (3) CARTEIRA: cabe no nosso padrão (low ticket de R$17,90 a R$47, entregável visual em PDF que vira livro, produção 100% por prompt, sem vídeo-aula, sem comunidade)? Nichos técnicos e profissionais (agropecuária, saúde animal, manutenção, gastronomia, ofícios) são o nosso terreno, não um problema. (4) RISCO: só informa, não reprova sozinho; reprova apenas se houver marca registrada de terceiro no centro da oferta, promessa ilegal (cura, renda garantida) ou sazonalidade que acaba antes de 60 dias. Grave 02-triagem.md com a análise (curta, executiva) e triagem.json no formato exato: {\"aprovado\": true|false, \"nota\": 0 a 10, \"nicho\": \"...\", \"subnicho\": \"...\", \"persona\": \"uma frase\", \"promessa\": \"a headline do concorrente\", \"preco\": \"o que a página cobra\", \"demanda\": \"uma frase com os sinais ou, na parada, com o raciocínio\", \"motivo\": \"duas frases: por que sim ou por que não\", \"risco\": \"uma frase\"}. Aprove com nota 7 ou mais; a nota mede potencial de modelagem, não tração atual. A página de vendas não mostra o checkout: não escreva nada sobre order bump ou upsell do concorrente, nem que tem, nem que não tem, nem quantos, nem como brecha.",
+   "saida_esperada": [
+    "02-triagem.md",
+    "triagem.json"
+   ]
+  },
+  {
+   "nome": "modelar",
+   "tipo": "claude",
+   "max_turnos": 50,
+   "condicao": {
+    "arquivo": "triagem.json",
+    "campo": "aprovado"
+   },
+   "prompt": "Use a skill tier-de-persona sobre 01-tabelas.md (e 02-triagem.md como contexto). Siga os seis passos da skill na ordem: congelar mecanismo, slot da headline, composição, blocos e bônus; escrever a fórmula do volume da original; derivar os filtros de transferência; levantar 8 a 12 candidatas e cortar; provar o volume de cada sobrevivente com número (fonte e ano quando souber, [aproximado] ou [estimativa, validar] quando não; sem internet aqui, os números vêm do seu conhecimento, sempre marcados); e escrever até 5 personas Tier A em ordem de preferência, com 'minha nº 1' e 'minha nº 2'. Grave 03-modelagens.md (critério em meia página + as personas, legível para o operador escolher) e modelagens.json exatamente como a skill define: lista de objetos com n, rank, nome, headline, quem_compra, volume, dor, traducao_mecanismo, bonus_natural, ajuste_linguagem, ponto_fraco, vantagem, e mais os quatro da troca do slot: slot, valor_original, valor_novo, o_que_muda_no_entregavel. A LÂMINA DA CONTENÇÃO vem antes de todas as outras e é a que mais corta: se o público da candidata já está dentro do que a página de origem atende hoje, ela está fora, porque isso não é modelagem, é recorte (o produto sai idêntico e passa a vender para menos gente). O que se faz com o slot é TROCAR O VALOR dele; acrescentar ao público uma locução que o estreita (\"para estudantes de Logística\", \"para supervisores\") não é troca. Duas candidatas que só diferem no fim da headline são recortes uma da outra. Menos de 5 personas é aceitável, e é o esperado em oferta que já atende todo mundo: diga quantas caíram e por quê no .md. Se a oferta não tiver slot de persona na headline de origem, escreva no .md que aqui não há modelagem por persona e por quê, e aponte o caminho (Mecanismo ou Formato); não invente recorte para encher a lista. O motor confere este passo com garimpo/conferir_modelagens.py e devolve ele para você se achar recorte.",
+   "saida_esperada": [
+    "03-modelagens.md",
+    "modelagens.json"
+   ],
+   "conferir": [
+    "python3",
+    "{raiz}/garimpo/conferir_modelagens.py",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "recomendar-estilos",
+   "tipo": "script",
+   "tentativas": 1,
+   "cmd": [
+    "python3",
+    "{raiz}/garimpo/recomendar_estilos.py",
+    "{oferta_dir}"
+   ],
+   "condicao": {
+    "arquivo": "triagem.json",
+    "campo": "aprovado"
+   },
+   "saida_esperada": [
+    "estilos_recomendados.json"
+   ]
+  },
+  {
+   "nome": "publicar-painel",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/painel/publicar.py",
+    "{id}"
+   ],
+   "tentativas": 1,
+   "sincronizar": false
+  }
+ ]
+}

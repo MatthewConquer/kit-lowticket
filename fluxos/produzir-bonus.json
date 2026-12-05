@@ -1,0 +1,60 @@
+{
+ "nome": "produzir-bonus",
+ "avisar_passos": false,
+ "preambulo": "Você é o {agente}, construtor de ofertas low ticket da Metodologia MVT, trabalhando sozinho e sem perguntar nada a ninguém: toda decisão é sua, dentro das regras abaixo. Pasta da oferta: {oferta_dir} (grave tudo nela; nada fora dela). Já existem nela: 00-origem/ (01-tabelas.md com as duas tabelas extraídas da página do concorrente, 02-triagem.md, 03-modelagens.md, pagina.txt com a copy inteira da página do concorrente, imagens.txt), persona.md e persona.json (a persona Tier A que o operador aprovou; é ela que a oferta atende), ORIGEM.md (URL, status na fonte do garimpo e textos dos anúncios do concorrente). Método: modelagem por Comunicação, mecanismo e formato do concorrente mantidos, persona trocada pela aprovada. Skills instaladas em ~/.claude/skills; invoque cada uma pelo nome quando o passo pedir. Regras da casa, sem exceção: copy sem travessão (vírgula, dois-pontos ou parênteses); nenhum número inventado em entregável (dado técnico só de fonte que você conhece, e todo número que não veio da tabela do concorrente vai listado no LEIA-ME); toda geração de imagem sai como pasta pronta para o Codex pela skill pacote-codex (prompts/ anexos/ saida/ PROMPT-CODEX.txt LEIA-ME.txt, cabeçalho de 5 linhas, nome de saída igual ao que a página usa), nunca prompt solto; caminhos sempre relativos à pasta da oferta ou via variável OFERTAS_DIR, nunca C:\\Users; não use internet, WebFetch nem WebSearch (o que precisa está na pasta e nas skills); não crie pastas nem arquivos além dos pedidos em cada passo; quando um passo terminar, o arquivo de saída esperado tem que existir. Se ORIGEM.md desta oferta disser 'Modo: latam', a oferta é LATAM: todo texto de entregável, bônus e capas em espanhol (México), decimal por ponto, sem palavra em português, no estilo já registrado em docs/07-estilo.md.",
+ "passos": [
+  {
+   "nome": "entregavel-bonus",
+   "tipo": "claude",
+   "max_turnos": 120,
+   "timeout": 10800,
+   "aviso": "escrevendo os entregáveis dos 6 bônus",
+   "prompt": "O operador verificou a página e liberou o MATERIAL DOS BÔNUS. Construa os 6 ENTREGÁVEIS DOS BÔNUS especificados em docs/04-bonus.md, como motor de prompts, reaproveitando o estilo (docs/07-estilo.md, vault) e o molde de src/entregavel/ (mesma folha, com a faixa ou o rótulo 'Bônus N' que o estilo do vault prevê). Escreva src/bonus/conteudo.py (todas as páginas de todos os bônus, com o número de páginas de cada especificação) e src/bonus/build.py, que gera a pasta Bonus/ com uma subpasta por bônus (Bonus/01-<slug>/prompts, anexos, saida, PROMPT-CODEX.txt, LEIA-ME.txt) e um Bonus/PROMPT-CODEX.txt geral que percorre as 6 subpastas em ordem, retomável. Bônus de planilha (xlsx) é gerado por script com openpyxl em src/bonus/, direto na subpasta, com GUIA-DE-USO.txt, e não entra no Codex. Nenhum número inventado (mesma regra do principal; lista no LEIA-ME de cada bônus). Rode os builds e confira as contagens. Anote em docs/09-bonus-entregaveis.md o que cada bônus virou.",
+   "saida_esperada": [
+    "Bonus/PROMPT-CODEX.txt",
+    "docs/09-bonus-entregaveis.md"
+   ]
+  },
+  {
+   "nome": "imagens-bonus",
+   "tipo": "codex",
+   "pastas": [
+    "Bonus/*"
+   ],
+   "timeout": 21600,
+   "aviso": "gerando os 6 bônus no Codex (ao mesmo tempo)"
+  },
+  {
+   "nome": "conferir-bonus",
+   "tipo": "codex",
+   "pastas": [
+    "Bonus/*"
+   ],
+   "conferir": true,
+   "timeout": 14400,
+   "aviso": "conferindo os bônus em lote e refazendo as reprovadas"
+  },
+  {
+   "nome": "gerar-pdfs",
+   "tipo": "script",
+   "tentativas": 1,
+   "aviso": "montando os PDFs",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/gerar_pdfs.py",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "entrega",
+   "tipo": "claude",
+   "max_turnos": 80,
+   "aviso": "bônus prontos: fechando",
+   "prompt": "Atualize ENTREGA.md: o material dos 6 bônus foi produzido; conte os arquivos reais em Bonus/*/saida/ contra as especificações, liste faltas se houver, e mantenha as demais seções. Sem inventar nada.",
+   "saida_esperada": [
+    "ENTREGA.md"
+   ],
+   "saida_nova": true
+  }
+ ]
+}

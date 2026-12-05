@@ -1,0 +1,28 @@
+{
+ "nome": "refazer-copy-criativo",
+ "avisar_passos": false,
+ "preambulo": "Você escreve a copy dos criativos em vídeo da oferta em {oferta_dir}, no modo {nome_modo}. Os takes que o operador vai usar para montar esses vídeos já estão na pasta da oferta, inventariados em Criativos/takes/_inventario, e a copy existe para caber NELES. Não use internet. Não crie arquivo nenhum além do pedido no passo. Caminhos sempre relativos à pasta da oferta. Regra da casa: nenhum travessão em texto que o cliente lê; vírgula, dois-pontos ou parênteses.",
+ "passos": [
+  {
+   "nome": "escrever-refeita",
+   "tipo": "claude",
+   "max_turnos": 60,
+   "aviso": "reescrevendo a copy rejeitada, com outro modelo do banco",
+   "saida_esperada": ["{saida_refeita}"],
+   "prompt": "O operador rejeitou a {titulo_copy} do lote {lote} e pediu outra no lugar. Escreva UMA copy nova e grave SÓ ela em {saida_refeita}.\n\nNÃO ABRA E NÃO EDITE {lote}. A troca dentro do lote é feita por script, no passo seguinte: as outras copys daquele arquivo não podem ser tocadas por você. O seu arquivo é {saida_refeita} e mais nenhum.\n\nLEIA, NESTA ORDEM, ANTES DE ESCREVER A PRIMEIRA LINHA:\n\n1. {pedido}: o pedido. Ele traz UM criativo do banco da casa escolhido como modelo, com o caminho do copy.md dele em 'copy_md', o tamanho em 'palavras_alvo', a oferta de onde veio e o porquê de ela ter entrado. A escolha já foi feita por código, e de propósito é um modelo DIFERENTE dos que este lote já usou: não troque de modelo, não junte dois, não procure outro.\n2. O copy.md do modelo, INTEIRO. Ele tem a narração de corrido, que é o que se modela, a legenda do anúncio e a ficha do criativo.\n3. {lote}, só para LER a copy que foi rejeitada (a seção '{titulo_copy}') e as irmãs dela. A copy nova tem de ser outra coisa: outro ângulo de entrada, outra promessa de abertura. Repetir o gancho de uma copy que já está no lote é entregar a mesma peça duas vezes.\n4. docs/01-concepcao.md e docs/02-oferta.md: quem compra, o que o material entrega, o volume. Tudo o que a copy afirmar sobre o produto sai daí.\n5. OLHE Criativos/takes/_inventario/folha-contato.jpg (e as folha-contato-N.jpg, se houver) e, quando a folha não bastar, os quadros em Criativos/takes/_inventario/quadros/. É assim que você sabe o que o material MOSTRA: não há em lugar nenhum texto que descreva os takes.\n\nCOMO SE ESCREVE: modelada em UMA copy do banco, reescrita frase a frase. Para cada frase do modelo você escreve a frase correspondente da nossa oferta: mesma função, mesma posição, mesmo peso, palavras suas. Não escreva sobre a média de várias copys, não resuma o modelo e não o parafraseie: o que se aproveita é a linha de raciocínio, nunca o texto. A copy tem de caber no material: frase que afirma algo que nenhum take mostra é frase que o vídeo não sustenta.\n\nO FORMATO DE {saida_refeita}, exatamente este, sem cabeçalho de seção e sem nome de arquivo:\n\nA narração de corrido, em parágrafos, do jeito que vai ser falada.\n\n**Modelo:** o slug e a oferta de onde veio, e em uma linha por que ele serve aqui.\n\n**Frase a frase:** uma linha por frase, no formato 'modelo: ... | nossa: ...', na ordem. É por aqui que o operador confere que é modelagem e não paráfrase.\n\n**Os takes que sustentam:** quais takes da folha de contato ilustram cada parte, pelo nome do arquivo. Trecho que nenhum take sustenta você declara aqui, com a palavra FALTA na frente, em vez de calar."
+  },
+  {
+   "nome": "trocar-no-lote",
+   "tipo": "script",
+   "aviso": "trocando a copy dentro do lote",
+   "sincronizar": false,
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/refazer_copy.py",
+    "{oferta_dir}/{lote}",
+    "{copy_n}",
+    "{oferta_dir}/{saida_refeita}"
+   ]
+  }
+ ]
+}

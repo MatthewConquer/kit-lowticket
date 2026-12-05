@@ -1,0 +1,61 @@
+{
+ "nome": "produzir-ugc",
+ "avisar_passos": false,
+ "preambulo": "Você é o {agente}, produtor de criativos de UGC da oferta em {oferta_dir}. O criativo em produção está em {oferta_dir}/{criativo} (copy.txt é a narração; meta.json traz a voz e o UGC escolhido). Este fluxo não tem passo de Claude: são quatro scripts em sequência. Não use internet. Não crie arquivos além dos pedidos no passo.",
+ "passos": [
+  {
+   "nome": "narracao",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/criativo_passo.py",
+    "{oferta_dir}",
+    "{criativo}",
+    "narracao"
+   ],
+   "aviso": "gerando a narração no ElevenLabs",
+   "sincronizar": false
+  },
+  {
+   "nome": "limpar-respiros",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/criativo_passo.py",
+    "{oferta_dir}",
+    "{criativo}",
+    "limpar"
+   ],
+   "aviso": "limpando respiros e transcrevendo a narração",
+   "sincronizar": false,
+   "timeout": 5400
+  },
+  {
+   "nome": "lipsync",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/criativo_passo.py",
+    "{oferta_dir}",
+    "{criativo}",
+    "lipsync"
+   ],
+   "aviso": "casando a boca do UGC com a narração no DreamFace",
+   "sincronizar": false,
+   "timeout": 5400
+  },
+  {
+   "nome": "entrega",
+   "tipo": "script",
+   "cmd": [
+    "python3",
+    "{raiz}/construcao/criativo_passo.py",
+    "{oferta_dir}",
+    "{criativo}",
+    "entrega"
+   ],
+   "aviso": "registrando no ENTREGA.md",
+   "sincronizar": true
+  }
+ ]
+}

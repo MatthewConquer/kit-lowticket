@@ -1,0 +1,57 @@
+{
+ "preambulo": "Você é o {agente}, e esta é uma correção de embalagem: a oferta em {oferta_dir} já está construída e no ar, e o operador trocou o estilo dos mockups na tela de estilos porque o que estava lá era o errado. Você refaz SÓ os mockups. Não mexa na copy, nem no entregável, nem nos bônus, nem nos bumps, nem nos depoimentos, nem no carrossel. Toda decisão é sua dentro das regras de cada passo, e você não pergunta nada a ninguém. O pacote da rodada anterior já foi guardado em Mockups/_antes-rodada-N/ pelo primeiro passo: ele existe para conferência, nunca para ser reaproveitado. Não invente número nenhum, e o texto desenhado é o que a oferta já diz nos docs dela, no idioma da página.",
+ "avisar_passos": true,
+ "passos": [
+  {
+   "nome": "guardar-mockups-antigos",
+   "tipo": "script",
+   "aviso": "guardando o pacote de mockups anterior",
+   "cmd": [
+    "python3",
+    "{raiz}/manutencao/refazer_mockups.py",
+    "--guardar",
+    "{oferta_dir}"
+   ]
+  },
+  {
+   "nome": "pacote-mockups",
+   "tipo": "claude",
+   "max_turnos": 80,
+   "aviso": "montando o pacote de mockups com o estilo novo",
+   "prompt": "Use a skill arsenal-de-mockups (acervo em $OFERTAS_DIR/ARSENAL - Mockups, que num kit recem-instalado esta VAZIO: as familias prontas se baixam do site do arsenal, e se o seu acervo for um clone git seu, rode git pull nele antes). Os estilos vêm da escolha do operador (preâmbulo): PRINCIPAL = {mockup_principal}; BÔNUS = {mockup_bonus}; COMPLETO = {mockup_completo}. Regras: (a) valor 'concorrente' = FASE A da skill (ingestão) a partir das imagens já baixadas em 00-origem/imagens/ (abra-as, classifique em principal / bônus / completo, conte as peças do completo, descreva cada peça lendo a imagem, grave em fontes/<slug-do-concorrente>/ e na categoria certa como família familia-<slug-do-concorrente>, escreva a entrada no references/catalogo.md da skill, CRIANDO o arquivo se ele ainda não existir (num kit recém-instalado ele não existe, e isso é o esperado), e, só se o seu acervo for um repositório git seu, faça git add/commit/push nele. Nao havendo repositório, nada a fazer, e isso nao e erro), e depois use essa família nova; (b) uma chave do arsenal = use aquela peça/família como referência; (c) o completo é escolhido pela quantidade de bônus: a oferta tem 6; se o arranjo escolhido for de outra quantidade ou o concorrente tiver outra quantidade, use o arranjo de 6 mais próximo e registre no LEIA-ME. Monte em Mockups/ o pacote pronto para o Codex com: o mockup PRINCIPAL (com páginas reais de Entregavel/saida/ como anexo: as folhas do leque atrás da capa são A MERCADORIA, o tipo de página que o comprador está pagando para receber e que a referência do concorrente mostra no leque dela. Num kit de moldes são as folhas de molde, num banco de fichas são as fichas, num atlas são as pranchas. Quando o produto tem páginas em par (a folha de molde e a de como montar, a ficha e o gabarito), o leque leva as do PRIMEIRO tipo, nunca as de tutorial nem as de resultado pronto: o carrossel é que mostra o item montado, o mockup mostra o que vem dentro do PDF. Escolha 3 dessas, variadas entre si, entre as já geradas em Entregavel/saida/; a lista do carrossel de docs/08-entregavel.md NÃO decide esta escolha, porque ela é feita por outro critério (um kit de moldes já saiu com as folhas de COMO MONTAR no leque exatamente por seguir a lista do carrossel)), os 6 mockups de BÔNUS (formato por afinidade com o conteúdo de docs/04-bonus.md dentro da família escolhida; capa com o nome do bônus), o COMPLETO com 6 bônus (recebe as peças anteriores como anexo, por isso é o último; a ferramenta image_gen aceita NO MÁXIMO 5 anexos por chamada, então o prompt do completo anexa a referência do arranjo mais UMA prancha de contato montada por script com as 7 peças geradas lado a lado; escreva o script da prancha em src/mockups/prancha.py e deixe o PROMPT-CODEX mandar rodá-lo antes do 08). NENHUMA CAPA DE ORDER BUMP NESTE PACOTE: docs/05-bumps.md é a lista de candidatos (os do concorrente mais os 3 nossos), e a capa de cada bump sai no fluxo produzir-bumps, só dos que o operador marcar no painel. Nomes de saída IGUAIS aos slots da página em pagina/index.html (01-principal-960.webp vira saida/01-principal.png etc.). Ordem no PROMPT-CODEX: principal, bônus 1 a 6, completo. Fundo magenta para recorte onde a skill manda. Objetos de cena (relógio, régua, embalagem) não podem ter números legíveis. A FOLHA DEMONSTRATIVA MOSTRA O CONTEÚDO: todo bloco, campo, linha de tabela, item de lista e legenda de qualquer folha, ficha, card, página ou tela que apareça dentro da peça sai com o TEXTO REAL escrito e legível. Nunca desenhe no lugar do texto barra cinza, tarja, linha ondulada, risquinho, retângulo chapado, lorem ipsum, bloco vazio ou campo em branco, e nunca escreva no prompt que um elemento 'sai sem texto' quando não couber: se não cabe legível, aumente a folha na composição, mostre menos folhas ou mostre menos itens por bloco, com os que ficam escritos por extenso. Um rótulo de ícone pode ficar sem texto; conteúdo de folha, nunca. CAMPO DE PREENCHIMENTO PODE FICAR VAZIO, RÓTULO NÃO: numa ficha ou formulário, a célula que o comprador preenche à mão sai vazia, mas o rótulo dela, o cabeçalho da coluna, o título do bloco e todo texto impresso saem escritos e legíveis. Nunca descreva rótulo nem corpo de folha como 'traços de texto sem palavra formada', 'texto ilegível', 'escrita sugerida', 'apenas insinuado' ou 'sem palavra formada': isso é a forma natural de descrever papel em cena e apaga justamente a folha que é a mercadoria. Saem sem texto só o objeto 3D de cena (frasco, régua, embalagem, tela apagada), o ornamento vazio (retângulo de lombada, balão de fala, ícone de PDF, aba) e a anotação manuscrita. No completo, a caixa principal e a HEROÍNA: entra com a PROPORÇÃO ORIGINAL da imagem anexada, sem esticar nem alargar, ocupando de 45% a 55% da altura do quadro, e nenhum bonus passa de 60% da altura dela nem fica à frente dela; se nao couber, encolhe o bonus, nunca a principal. Rode o build do arsenal e confira que cada .txt está completo e cada anexo existe.",
+   "saida_esperada": [
+    "Mockups/PROMPT-CODEX.txt",
+    "Mockups/prompts"
+   ]
+  },
+  {
+   "nome": "imagens-mockups",
+   "tipo": "codex",
+   "pastas": [
+    "Mockups"
+   ],
+   "timeout": 21600,
+   "aviso": "gerando os mockups novos no Codex"
+  },
+  {
+   "nome": "conferir-imagens",
+   "tipo": "codex",
+   "pastas": [
+    "Mockups"
+   ],
+   "conferir": true,
+   "timeout": 14400,
+   "aviso": "conferindo os mockups e refazendo os reprovados"
+  },
+  {
+   "nome": "carregar-na-pagina",
+   "tipo": "claude",
+   "max_turnos": 40,
+   "aviso": "trocando os mockups da página",
+   "prompt": "Carregue os mockups novos na página, e só eles. De Mockups/saida/: recorte o magenta com o motor do arsenal ($OFERTAS_DIR/ARSENAL - Mockups/motor/_tirar_magenta.py) onde houver fundo magenta, converta para webp com alfa preservado e grave em pagina/img/ com os nomes exatos dos slots que a página já usa: 01-principal-960.webp, 02-bonus-1-<slug>-580.webp até 07-bonus-6-<slug>-580.webp, 08-completo-final-560.webp, 08-completo-final-860.webp e 08-completo-final-960.webp, redimensionando cada um para a largura do nome. Os slugs dos bônus são os que o index.html já referencia: leia os src de pagina/index.html e mantenha exatamente os mesmos nomes de arquivo, para o HTML não precisar mudar. Nada além dos slots de mockup: depoimentos e as imagens do entregável ficam como estão. Confira ao final que todo src de imagem do index.html existe em pagina/img, abrindo a lista de arquivos, e atualize pagina/IMAGENS.md dizendo que os mockups foram refeitos, com a data e os três estilos usados.",
+   "saida_esperada": [
+    "pagina/IMAGENS.md"
+   ]
+  }
+ ]
+}

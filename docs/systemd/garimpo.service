@@ -1,0 +1,14 @@
+[Unit]
+Description=Garimpo diário: seleciona 30 concepções da fonte do garimpo e enfileira
+
+[Service]
+Type=oneshot
+User=agentes
+WorkingDirectory=/home/agentes/agentes
+Environment=AGENTES_ENV=/home/agentes/agentes.env
+Environment=HOME=/home/agentes
+Environment=PYTHONUNBUFFERED=1
+Environment=PATH=/home/agentes/.npm-global/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 /home/agentes/agentes/garimpo/selecionar.py --fonte meta
+StandardOutput=append:/home/agentes/agentes/logs/garimpo.out
+StandardError=append:/home/agentes/agentes/logs/garimpo.out

@@ -1,0 +1,21 @@
+[Unit]
+Description=Despachante dos agentes (um agente por ticket)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=agentes
+WorkingDirectory=/home/agentes/agentes
+Environment=AGENTES_ENV=/home/agentes/agentes.env
+Environment=HOME=/home/agentes
+Environment=PYTHONUNBUFFERED=1
+Environment=PATH=/home/agentes/.npm-global/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 /home/agentes/agentes/despachante.py
+Restart=always
+RestartSec=20
+KillMode=process
+StandardOutput=append:/home/agentes/agentes/logs/despachante.out
+StandardError=append:/home/agentes/agentes/logs/despachante.out
+
+[Install]
+WantedBy=multi-user.target

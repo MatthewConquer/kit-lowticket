@@ -1,0 +1,14 @@
+{
+ "_doc": "Inventário dos entregáveis desta operação em INGLÊS (independente do catalogo.json das skills LATAM/FR). tipo: 'prompts' (pasta de .txt, um por página) ou 'py' (motor com PAGINAS) ou 'vb' (motor de vitrine). modo: 'aspas' (conteúdo entre aspas, cards/mapas) ou 'linhas' (rótulo: valor, fichas). destino: pasta FR que o orquestrador cria. pais: US (padrão) | GB | AU | CA. build_en: módulo do build com os textos fixos em inglês (references/builds-en.md). O status é atualizado pelo orquestrador.",
+ "_exemplo": {
+  "exemplo-de-entregavel": {
+   "nome": "Nome do seu entregavel (100 cards)",
+   "tipo": "prompts",
+   "modo": "aspas",
+   "origem": "$OFERTAS_DIR/<SUA-OFERTA>/prompts",
+   "refs": "$OFERTAS_DIR/<SUA-OFERTA>/refs",
+   "destino": "$OFERTAS_DIR/<SUA-OFERTA>-<IDIOMA>",
+   "status": "nao iniciado"
+  }
+ }
+}
