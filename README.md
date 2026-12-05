@@ -80,6 +80,14 @@ método. Você gera o do seu nicho na primeira tradução. O glossário geral de
 
 Também não vem, e nunca deveria: oferta pronta, dado de garimpo, segredo, login.
 
+## A pasta `conferencia/`
+
+Ela vem no pacote e **não faz parte da operação**: é a ferramenta que prova o kit em Ubuntu limpo
+(`conferencia/tudo.sh` roda a suíte no kit e no sistema de origem e compara os vermelhos por
+identificador). Você não precisa dela para operar, e pode apagá-la. Ela fica porque é com ela que se
+verifica uma instalação quando algo não bate — e porque prova que é possível refazer a conferência,
+em vez de acreditar num "passou" escrito à mão.
+
 ## Instalar
 
 Primeiro o kit na máquina. A URL é a que o dono do kit te passou — o

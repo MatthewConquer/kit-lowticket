@@ -41,7 +41,12 @@ TEXTO = (".ps1", ".py", ".json", ".md", ".txt", ".sh", ".service", ".timer", ".j
          ".html", ".css", ".yml", ".yaml", ".cfg", ".ini", ".env", ".exemplo")
 
 # Pastas que a varredura nunca abre.
-PULAR_DIR = {".git", "__pycache__", "node_modules", ".pytest_cache", "logs", "estatico"}
+# `estatico` saiu daqui: ele pulava 624 KB por causa de UM arquivo de fornecedor
+# (`vis-timeline.min.js`, 549 KB). Os outros 59 KB são nossos (`editor.js`, `editor_mais.js`) e
+# nunca tinham sido varridos. Pular biblioteca de terceiro é certo; pular a pasta inteira por causa
+# dela é pular o que é nosso de carona -- e pasta é nome, não forma. Agora o filtro é por FORMA, em
+# `_e_minificado_de_fornecedor`, e vale em qualquer pasta.
+PULAR_DIR = {".git", "__pycache__", "node_modules", ".pytest_cache", "logs"}
 
 # O que não pode existir em caixa nenhuma, e o motivo de cada um.
 PROIBIDO = [
@@ -88,6 +93,25 @@ entrega um sistema que não sobe, ou obriga quem instalou a ter um repositório 
 """
 
 
+_RX_MINIFICADO = re.compile(r"\.min\.(js|css|mjs)$", re.I)
+
+
+def _e_minificado_de_fornecedor(nome, p):
+    u"""Biblioteca de terceiro, minificada: varrer não diz nada sobre o kit e enche de falso.
+
+    Pede as DUAS coisas, e a segunda é o que impede o apelido de virar esconderijo: o nome tem de
+    terminar em `.min.js`/`.min.css`, E o arquivo tem de ser minificado de verdade, medido pela
+    linha média. Um arquivo nosso que alguém chame de `.min.js` tem linha curta, não passa por aqui
+    e continua sendo varrido.
+    """
+    if not _RX_MINIFICADO.search(nome):
+        return False
+    txt = _ler(p)
+    if not txt:
+        return False
+    return (len(txt) / float(txt.count(chr(10)) + 1)) > 200.0
+
+
 def _arquivos():
     u"""Todo arquivo de texto do kit, com o caminho relativo."""
     for base, dirs, nomes in os.walk(RAIZ):
@@ -95,6 +119,8 @@ def _arquivos():
         for n in nomes:
             if n.lower().endswith(TEXTO) or n == "agentes.env.exemplo":
                 p = os.path.join(base, n)
+                if _e_minificado_de_fornecedor(n, p):
+                    continue
                 yield os.path.relpath(p, RAIZ).replace("\\", "/"), p
 
 
@@ -117,36 +143,102 @@ def _ler(p):
 #  execução, e o arquivo saiu daqui. `tests/test_regras_pagina.py` também saiu: ele não cita palavra
 #  proibida nenhuma, a isenção era pura inércia, e isenção inútil é esconderijo de graça.
 GUARDAS = {
-    "check_kit.py": u"é a própria lista PROIBIDO: a palavra está aqui como padrão a procurar, e "
-                    u"quem lê este arquivo lê a lista inteira na mesma tela, então nada se esconde "
-                    u"nela. Ele é o único arquivo do kit que não dá para escrever sem citar.",
+    "check_kit.py": u"as listas de padrões deste arquivo. Cada palavra proibida aparece nele na "
+                    u"POSIÇÃO DE PADRÃO -- o primeiro literal de uma entrada de lista --, e é só "
+                    u"desse trecho que a isenção vale: o resto deste arquivo é varrido como "
+                    u"qualquer outro, prosa e comentário inclusive. Quem lê a lista lê tudo o que "
+                    u"está isento na mesma tela, então nada se esconde nela.",
 }
 
+# A isenção vale por LINHA, e só na POSIÇÃO DE PADRÃO -- o primeiro literal de uma entrada
+# `("...", u"motivo")` de uma das listas acima.
+#
+# Valia por ARQUIVO, e isso tirava as 78 KB deste conferente de DEZ conferências: segredo ou domínio
+# de oferta real colado no meio dele não seria visto por ninguém, porque o único arquivo que o
+# conferente não lê é ele mesmo. Antes de trocar, foi MEDIDO quanto a isenção precisa cobrir: sem
+# isenção nenhuma o arquivo acusa QUATRO linhas -- três entradas de PROIBIDO e uma de
+# DADO_DE_OPERACAO --, todas na posição de padrão. Buraco de 78 KB para cobrir 4 linhas.
+#
+# E o que a isenção NÃO cobre já pegou coisa na primeira rodada: as minhas próprias linhas de
+# prosa, que tinham nomeado as palavras proibidas em vez de descrevê-las, e um comentário
+# antigo da conferência 15 que escrevia o caminho de release por extenso. Nenhum dos três era
+# vazamento de dado do dono, e nenhum dos três teria sido visto enquanto a isenção fosse do
+# arquivo inteiro.
+#
+# `dr\s*labs` e `lt\s*labs` não se acusam porque o padrão não contém a palavra literal -- a lista já
+# era escrita com esse cuidado, e por isso não entram na conta.
+# As duas cascas em que uma entrada de lista guarda o padrão: `("...", u"motivo")` e
+# `(re.compile(r"..."), u"motivo")`. O `[,)]` no fim é o que deixa a segunda passar -- ali o que
+# fecha o literal é o parêntese do `re.compile`, não a vírgula da tupla.
+_RX_POSICAO_DE_PADRAO = re.compile(
+    r"""^\s*\(\s*(?:re\.compile\(\s*)?r?(?P<q>["'])(?P<pad>(?:[^"'\\]|\\.)*?)(?P=q)\s*[,)]""")
 
-def _este_arquivo(rel):
-    return rel in GUARDAS
+
+def _e_o_conferente(rel):
+    u"""Este arquivo não é código de produção.
+
+    Colher host, variável de ambiente ou caminho DELE mede o conferente, não o kit -- é o mesmo
+    motivo por que `tests/` e `docs/` ficam fora dessas colheitas. Nada a ver com a isenção do
+    GUARDAS, que é por linha e mora em `_isenta`: confundir as duas foi o que criou o buraco.
+    """
+    return rel == "check_kit.py"
+
+
+def _isenta(rel, txt, ini):
+    u"""O achado que começa em `ini` cai num trecho que o GUARDAS isenta?"""
+    if rel not in GUARDAS:
+        return False
+    nl = txt.rfind(chr(10), 0, ini) + 1
+    fim = txt.find(chr(10), ini)
+    linha = txt[nl:fim if fim != -1 else len(txt)]
+    m = _RX_POSICAO_DE_PADRAO.match(linha)
+    if not m:
+        return False
+    return m.start("pad") <= (ini - nl) < m.end("pad")
+
+
+def _linhas_isentas(rel):
+    u"""Quais linhas a isenção de fato cobre hoje. Vazio = isenção morta (conferência 10)."""
+    if rel not in GUARDAS:
+        return []
+    p = os.path.join(RAIZ, rel.replace("/", os.sep))
+    if not os.path.exists(p):
+        return []
+    txt = _ler(p)
+    achadas = set()
+    for pares, flags in ((PROIBIDO, re.I), (SEGREDOS, 0)):
+        for pad, _motivo in pares:
+            for m in re.finditer(pad, txt, flags):
+                if _isenta(rel, txt, m.start()):
+                    achadas.add(txt[:m.start()].count(chr(10)) + 1)
+    return sorted(achadas)
 
 
 def conf_proibido(falhas):
-    u"""1. Nenhuma marca, fonte ou repositório particular do dono sobrou no kit."""
+    u"""1. Nenhuma marca, fonte ou repositório particular do dono sobrou no kit.
+
+    Esta conferência lê TODO arquivo, este inclusive: só o trecho na posição de padrão é isento
+    (`_isenta`). Antes ela pulava este arquivo inteiro, e era o único lugar do kit onde uma marca
+    do dono podia ficar sem ninguém ver.
+    """
     for rel, p in _arquivos():
-        if _este_arquivo(rel):
-            continue
         txt = _ler(p)
         for padrao, motivo in PROIBIDO:
             for m in re.finditer(padrao, txt, re.I):
+                if _isenta(rel, txt, m.start()):
+                    continue
                 linha = txt[:m.start()].count("\n") + 1
                 falhas.append(u"%s:%d contém %r (%s)" % (rel, linha, m.group(0), motivo))
 
 
 def conf_segredos(falhas):
-    u"""2. Nenhum segredo com forma de segredo, em nenhum arquivo."""
+    u"""2. Nenhum segredo com forma de segredo, em nenhum arquivo -- este inclusive."""
     for rel, p in _arquivos():
-        if _este_arquivo(rel):
-            continue
         txt = _ler(p)
         for padrao, oque in SEGREDOS:
             for m in re.finditer(padrao, txt):
+                if _isenta(rel, txt, m.start()):
+                    continue
                 linha = txt[:m.start()].count("\n") + 1
                 falhas.append(u"%s:%d parece %s" % (rel, linha, oque))
 
@@ -312,7 +404,7 @@ def conf_env_completo(falhas):
             com_valor.append(chave.strip())
     usadas, sem_saida = set(), []
     for rel, p in _arquivos():
-        if not rel.endswith(".py") or rel.startswith("tests/") or _este_arquivo(rel):
+        if not rel.endswith(".py") or rel.startswith("tests/") or _e_o_conferente(rel):
             continue
         em_skill = rel.startswith("skills/")
         for linha_n, linha in enumerate(_ler(p).splitlines(), 1):
@@ -685,7 +777,7 @@ def _hosts_do_codigo():
         # `sub.example.pages.dev` entraram na lista de permitidos -- de um teste, nao de um
         # endpoint. Agora vale qualquer pasta `tests/`, em qualquer nivel.
         if ("tests/" in rel or rel.startswith(("docs/", "coletor/node_modules/"))
-                or _este_arquivo(rel)
+                or _e_o_conferente(rel)
                 or not rel.endswith((".py", ".js", ".mjs", ".cjs", ".ps1"))):
             continue
         # So linha que FALA com o host, ou que declara um endereco num nome de constante. Lista de
@@ -793,7 +885,7 @@ def conf_dado_de_oferta(falhas):
     u"""9. Nenhum dado de oferta real em arquivo de teste ou fixture (ver o bloco acima o porquê)."""
     do_codigo = _hosts_do_codigo()
     for rel, p in _arquivos_de_teste():
-        if _este_arquivo(rel):
+        if _e_o_conferente(rel):
             continue
         bruto = _ler(p)
         # JSON embutido em HTML vem com as aspas escapadas: desescapa para a varredura ver os pares
@@ -881,6 +973,16 @@ def conf_isencoes_vivas(falhas):
         if not cita:
             falhas.append(u"GUARDAS isenta %s, que não cita palavra proibida nem segredo nenhum: a "
                           u"isenção não serve para nada e abre um buraco" % rel)
+            continue
+        # PISO: a isenção é por LINHA, então ela tem de cobrir alguma. Cobrindo zero, ou ela está
+        # morta, ou a forma da posição de padrão mudou e a isenção parou de valer sem ninguém ver --
+        # e nos dois casos o certo é reprovar, não passar. Contador zerado é indistinguível de
+        # árvore limpa, e nesta história isso já se disfarçou de verde três vezes.
+        cobertas = _linhas_isentas(rel)
+        if not cobertas:
+            falhas.append(u"GUARDAS isenta %s, mas a isenção não cobre LINHA nenhuma: ou o arquivo "
+                          u"deixou de citar na posição de padrão (tire a isenção), ou o "
+                          u"reconhecimento de `_isenta` quebrou (conserte-o)" % rel)
 
 
 # Caminhos que o `.gitignore` TEM de cobrir. Dois riscos, e os dois publicam dado de outra pessoa:
@@ -933,7 +1035,7 @@ def conf_fixture_nao_e_conteudo(falhas):
     for rel, p in _arquivos():
         if rel.startswith(("tests/", "conferencia/", "coletor/node_modules/")) or not rel.endswith((".py", ".js", ".mjs", ".cjs")):
             continue
-        if _este_arquivo(rel) or rel in ("rodar_testes.py",):
+        if _e_o_conferente(rel) or rel in ("rodar_testes.py",):
             continue
         txt = _ler(p)
         for m in _CARREGA_TESTS.finditer(txt):
@@ -1084,7 +1186,11 @@ def conf_acervo_em_skills(falhas):
     # quando `tests/` passou a ser casado em qualquer nivel --, isto avisa em vez de mentir.
     _vistos = 0
     for rel, p in _arquivos_fora_de_tests():
-        if _este_arquivo(rel):
+        # Este arquivo guarda as FORMAS como padrao, em varios formatos, e parte dos achados desta
+        # conferencia e por arquivo e nao por linha -- `_isenta` nao se aplica a eles. Fica de fora
+        # inteiro, mas o buraco antigo fechou: as conferencias 1, 2 e 15 agora LEEM este arquivo,
+        # entao marca do dono, segredo e endereco de pacote colados aqui sao acusados.
+        if _e_o_conferente(rel):
             continue
         _vistos += 1
         txt = _ler(p)
@@ -1286,7 +1392,7 @@ def conf_skills_dir_resolve(falhas):
 
     # (b) todo caminho montado sob SKILLS_DIR existe dentro de `skills/`
     for rel, p in _arquivos():
-        if not rel.endswith(".py") or rel.startswith(("tests/", "skills/")) or _este_arquivo(rel):
+        if not rel.endswith(".py") or rel.startswith(("tests/", "skills/")) or _e_o_conferente(rel):
             continue
         txt = _ler(p)
         for m in _CAMINHO_EM_SKILLS.finditer(txt):
@@ -1334,9 +1440,10 @@ def conf_skills_dir_resolve(falhas):
 # acontece, e o kit nao precisa ser regerado quando o material mudar de lugar de novo.
 #
 # A FORMA: o kit pode nomear o SITE e o `index.json` dele a vontade, e precisa, porque e de la que
-# tudo sai. O que ele nao pode conter e o endereco de um PACOTE: caminho de release
-# (`releases/download`) ou URL que termine no proprio arquivo (`.zip`). Essa e exatamente a
-# diferenca que o contrato existe para manter.
+# tudo sai. O que ele nao pode conter e o endereco de um PACOTE: o caminho que a release do
+# GitHub usa para servir anexo, ou URL que termine no proprio arquivo compactado. Essa e
+# exatamente a diferenca que o contrato existe para manter -- e os dois padroes estao escritos
+# na lista abaixo, que e o unico lugar deste arquivo onde eles podem aparecer por extenso.
 
 _ENDERECO_DE_PACOTE = [
     (re.compile(r"releases/download"), u"caminho de release"),
@@ -1347,19 +1454,114 @@ _ENDERECO_DE_PACOTE = [
 def conf_endereco_do_pacote(falhas):
     u"""15. Nenhum endereco de pacote escrito a mao (ver o bloco acima o porque)."""
     for rel, p in _arquivos():
-        if _este_arquivo(rel):
-            continue              # e a propria regra: o padrao esta aqui como padrao a procurar
         txt = _ler(p)
         for rx, oque in _ENDERECO_DE_PACOTE:
             m = rx.search(txt)
             if not m:
                 continue
+            if _isenta(rel, txt, m.start()):
+                continue          # o padrao esta aqui como padrao a procurar, e so essa linha e isenta
             linha = txt[:m.start()].count(chr(10)) + 1
             falhas.append(u"%s:%d tem '%s' (%s): o endereco do pacote sai do `base_url` do "
                           u"index.json em tempo de execucao, nunca de literal — ele ja mudou duas "
                           u"vezes e carrega o nome de quem publica"
                           % (rel, linha, m.group(0)[:70], oque))
             break
+
+
+# ------------------------------------------- modelo que a propria doc do kit diz que nao e aceito
+#
+# O `rodar_codex.py` vinha com `gpt-5.6-sol` como PADRAO, e o `SKILL.md` da mesma skill, 100 linhas
+# abaixo, diz que a CLI nao aceita esse modelo e que `-m gpt-5.5` e obrigatorio. Quem rodasse o
+# script sem bandeira -- que e o jeito documentado de rodar -- pegava o modelo que a doc recusa.
+#
+# Trocar o padrao e conserto de uma vez: no proximo modelo os dois divergem de novo. Entao a lista
+# de recusados NAO esta escrita aqui. Ela e COLHIDA da documentacao do proprio kit, como
+# `_hosts_do_codigo()` colhe host do codigo: a frase que recusa tem forma (`nao aceita`), e os nomes
+# recusados estao entre acentos graves perto dela. Doc e padrao passam a nao poder divergir.
+_RX_FRASE_RECUSA = re.compile(u"n[\u00e3a]o\\s+aceit[ao]m?", re.I)
+_RX_NOME_ENTRE_CRASES = re.compile(u"`([A-Za-z][A-Za-z0-9._-]{2,40})`")
+_RX_CARA_DE_MODELO = re.compile(u"^(gpt|o[0-9]|claude|gemini|llama|sonnet|opus|haiku|codex)[A-Za-z0-9._-]*$", re.I)
+_RX_PADRAO_DE_MODELO = [
+    re.compile(u"""environ\\.get\\(\\s*["'][A-Z_]*MODEL[A-Z_]*["']\\s*,\\s*["']([^"']+)["']"""),
+    re.compile(u"--modelo[ =]+([A-Za-z][A-Za-z0-9._-]+)"),
+    re.compile(u"""\\s-m[ =]+["']?([A-Za-z][A-Za-z0-9._-]+)"""),
+]
+
+
+# Onde uma oracao acaba. A janela da colheita respeita isto em vez de contar caracteres: foi o
+# defeito da primeira versao, que numa frase como "pede `X`, que a CLI nao aceita; use `Y`" colhia
+# tambem o `Y` -- o modelo RECOMENDADO -- como se fosse recusado.
+_RX_LIMITE_DE_ORACAO = re.compile(u"[;:" + chr(10) + u"]|\\.\\s")
+
+
+def _oracao_da_recusa(txt, ini, fim):
+    u"""O trecho que a frase de recusa de fato fala sobre.
+
+    Dois pedacos, e os dois param no limite da oracao: o que vem ANTES da frase (a forma comum --
+    "o app pede `X` e `Y`, que a CLI nao aceita") e o que vem LOGO DEPOIS dela, sem atravessar
+    pontuacao ("a CLI nao aceita `X`."). O que esta depois de um `;` ou de um ponto e outra oracao,
+    e ali e onde mora a recomendacao.
+    """
+    antes = txt[max(0, ini - 400):ini]
+    corte = None
+    for m in _RX_LIMITE_DE_ORACAO.finditer(antes):
+        corte = m.end()
+    if corte is not None:
+        antes = antes[corte:]
+    depois = txt[fim:fim + 200]
+    m = _RX_LIMITE_DE_ORACAO.search(depois)
+    if m:
+        depois = depois[:m.start()]
+    return antes + u" " + depois
+
+
+def _modelos_recusados():
+    u"""Nomes de modelo que a doc do kit diz que NAO sao aceitos, colhidos dela."""
+    fora = {}
+    for rel, p in _arquivos():
+        # `tests/` em qualquer nivel fica fora: a frase de recusa que mora num teste e MATERIAL DE
+        # PROVA, nao documentacao do kit. Deixar entrar repetiria o defeito que a colheita de hosts
+        # teve -- fixture decidindo o que o codigo de producao pode usar.
+        if "tests/" in rel or _e_o_conferente(rel):
+            continue
+        txt = _ler(p)
+        for m in _RX_FRASE_RECUSA.finditer(txt):
+            janela = _oracao_da_recusa(txt, m.start(), m.end())
+            for n in _RX_NOME_ENTRE_CRASES.findall(janela):
+                if _RX_CARA_DE_MODELO.match(n):
+                    fora.setdefault(n.lower(), u"%s:%d" % (rel, txt[:m.start()].count(chr(10)) + 1))
+    return fora
+
+
+def conf_modelo_recusado(falhas):
+    u"""16. Nenhum padrao nem exemplo do kit aponta modelo que o kit diz que nao e aceito."""
+    recusados = _modelos_recusados()
+    houve_frase = False
+    vistos = 0
+    for rel, p in _arquivos():
+        txt = _ler(p)
+        if _RX_FRASE_RECUSA.search(txt):
+            houve_frase = True
+        if _e_o_conferente(rel):
+            continue
+        vistos += 1
+        for rx in _RX_PADRAO_DE_MODELO:
+            for m in rx.finditer(txt):
+                valor = m.group(1)
+                onde = recusados.get(valor.lower())
+                if not onde:
+                    continue
+                falhas.append(u"%s:%d usa o modelo '%s' como padrao ou exemplo, e %s diz que ele "
+                              u"nao e aceito: rodar sem bandeira tem de dar o que a CLI aceita"
+                              % (rel, txt[:m.start()].count(chr(10)) + 1, valor, onde))
+    # PISO: a doc fala de modelo recusado e a colheita achou zero? Entao o reconhecimento quebrou,
+    # e uma conferencia que nao acha o que procura tem de REPROVAR, nao passar.
+    if houve_frase and not recusados:
+        falhas.append(u"a doc do kit tem frase de modelo nao aceito, mas a colheita desta "
+                      u"conferencia achou ZERO nome: o reconhecimento dela quebrou")
+    if not vistos:
+        falhas.append(u"esta conferencia nao abriu NENHUM arquivo: o filtro dela quebrou")
 
 
 CONFERENCIAS = [
@@ -1378,6 +1580,7 @@ CONFERENCIAS = [
     (u"nenhum acervo da operação no kit (fora de tests/)", conf_acervo_em_skills),
     (u"o que o código procura em SKILLS_DIR existe no pacote", conf_skills_dir_resolve),
     (u"o endereço do pacote do arsenal sai do índice", conf_endereco_do_pacote),
+    (u"nenhum padrão aponta modelo que o kit diz que não é aceito", conf_modelo_recusado),
 ]
 
 

@@ -926,5 +926,142 @@ class TestPisoDasConferencias(ArvoreDeMentira):
         self.assertTrue(any(u"nao abriu NENHUM arquivo" in x for x in f), f)
 
 
+# ------------------------------------------- 2/10. a isencao do GUARDAS vale por LINHA, nao por arquivo
+class TestIsencaoPorLinha(ArvoreDeMentira):
+    u"""A isencao cobria o ARQUIVO inteiro, e o arquivo tem 78 KB.
+
+    O que isso significava: o unico arquivo do kit que ninguem varria era justamente o conferente.
+    Segredo, dominio de oferta real ou marca do dono colados nele passavam, porque ele nao se le.
+    Medido antes de trocar: sem isencao nenhuma o arquivo acusa QUATRO linhas, todas na posicao de
+    padrao. Buraco de 78 KB para cobrir 4 linhas.
+
+    E na primeira rodada com a isencao estreita ela pegou TRES coisas de dentro do proprio
+    conferente -- duas prosas minhas que nomeavam a palavra em vez de descreve-la, e um comentario
+    antigo que escrevia o caminho de release por extenso. Nenhuma era vazamento de dado do dono; e
+    nenhuma teria sido vista enquanto a isencao fosse do arquivo inteiro.
+    """
+
+    def _como_conferente(self, corpo):
+        u"""Grava `corpo` no nome que o GUARDAS isenta, e devolve o relativo."""
+        rel = sorted(check_kit.GUARDAS)[0]
+        escrever(self.base, rel, corpo)
+        return rel
+
+    def test_palavra_na_posicao_de_padrao_e_isenta(self):
+        u"""Primeiro literal de uma entrada de lista: esta ali como padrao a procurar."""
+        pal = palavra_proibida()
+        self._como_conferente(u'LISTA = [' + chr(10) + u'    ("%s", u"motivo"),' % pal + chr(10) + u']' + chr(10))
+        self.assertEqual([], self.falhas(check_kit.conf_proibido))
+
+    def test_a_mesma_palavra_embrulhada_em_re_compile_tambem_e_isenta(self):
+        u"""A outra casca da mesma coisa, e a que escapou na primeira tentativa: ali o que fecha o
+        literal e o parentese do `re.compile`, nao a virgula da tupla."""
+        pal = palavra_proibida()
+        self._como_conferente(u'LISTA = [' + chr(10) + u'    (re.compile(r"%s"), u"motivo"),' % pal + chr(10) + u']' + chr(10))
+        self.assertEqual([], self.falhas(check_kit.conf_proibido))
+
+    def test_a_mesma_palavra_em_comentario_NAO_e_isenta(self):
+        u"""O coracao do conserto. Mesma palavra, mesmo arquivo, outra posicao: prosa nao e padrao,
+        e e em prosa que um vazamento se disfarca de explicacao."""
+        pal = palavra_proibida()
+        rel = self._como_conferente(u"# isto fala de %s em prosa" % pal + chr(10))
+        self.so_uma(check_kit.conf_proibido, rel)
+
+    def test_a_mesma_palavra_em_texto_de_motivo_NAO_e_isenta(self):
+        u"""O caso que aconteceu de verdade: eu escrevi as palavras proibidas dentro do texto que
+        EXPLICA a isencao. Segundo literal da entrada, nao o primeiro."""
+        pal = palavra_proibida()
+        rel = self._como_conferente(u'G = {' + chr(10) + u'    "x": u"a lista cita %s",' % pal + chr(10) + u'}' + chr(10))
+        self.so_uma(check_kit.conf_proibido, rel)
+
+    def test_isencao_que_cobre_zero_linha_reprova(self):
+        u"""O piso da conferencia 10. Se o arquivo isento cita a palavra so em prosa, a isencao nao
+        cobre linha nenhuma: ou ela esta morta, ou o reconhecimento quebrou -- e passar nos dois
+        casos e o que transforma contador zerado em verde."""
+        pal = palavra_proibida()
+        self._como_conferente(u"# so em prosa: %s" % pal + chr(10))
+        self.so_uma(check_kit.conf_isencoes_vivas, u"cobre LINHA nenhuma")
+
+    def test_arvore_sadia_nao_dispara_o_piso(self):
+        u"""O avesso, para o piso acima nao estar reprovando sempre."""
+        pal = palavra_proibida()
+        self._como_conferente(u'LISTA = [' + chr(10) + u'    ("%s", u"motivo"),' % pal + chr(10) + u']' + chr(10))
+        f = self.falhas(check_kit.conf_isencoes_vivas)
+        self.assertEqual([], [x for x in f if u"cobre LINHA nenhuma" in x], f)
+
+
+# ------------------------------------------------- minificado de fornecedor: por FORMA, nao por pasta
+class TestMinificadoDeFornecedor(ArvoreDeMentira):
+    u"""`painel/estatico` estava na lista de pastas puladas, e pulava 624 KB por causa de UM arquivo
+    de fornecedor de 549 KB. Os outros 59 KB eram nossos e nunca tinham sido varridos. Pasta e nome;
+    biblioteca minificada e forma."""
+
+    def test_minificado_de_verdade_fica_fora_da_varredura(self):
+        pal = palavra_proibida()
+        escrever(self.base, "painel/estatico/lib.min.js", u"var a=1;" * 400 + pal + u";" * 400)
+        self.assertEqual([], self.falhas(check_kit.conf_proibido))
+
+    def test_arquivo_nosso_com_nome_de_minificado_continua_varrido(self):
+        u"""O que impede o apelido de virar esconderijo: o nome nao basta, tem de ser minificado
+        mesmo. Linha curta = nosso = varrido."""
+        pal = palavra_proibida()
+        escrever(self.base, "painel/estatico/nosso.min.js", u"// %s" % pal + chr(10) + u"var a = 1;" + chr(10))
+        self.so_uma(check_kit.conf_proibido, u"nosso.min.js")
+
+    def test_arquivo_normal_na_mesma_pasta_e_varrido(self):
+        u"""O item que originou isto: `editor.js` morava ao lado da biblioteca e pegava carona na
+        pasta pulada."""
+        pal = palavra_proibida()
+        escrever(self.base, "painel/estatico/editor.js", u"// %s" % pal + chr(10))
+        self.so_uma(check_kit.conf_proibido, u"editor.js")
+
+
+# ------------------------------------- 16. modelo que a propria doc do kit diz que nao e aceito
+class TestModeloRecusado(ArvoreDeMentira):
+    u"""O `rodar_codex.py` tinha como PADRAO um modelo que o `SKILL.md` da MESMA skill, 100 linhas
+    abaixo, diz que a CLI nao aceita. Quem rodasse sem bandeira -- o jeito documentado -- pegava o
+    modelo recusado.
+
+    Trocar o padrao seria conserto de uma vez. Por isso a lista de recusados nao esta escrita na
+    conferencia: ela e COLHIDA da doc do proprio kit, como `_hosts_do_codigo()` colhe host do
+    codigo. Doc e padrao passam a nao poder divergir sem alguem ouvir.
+    """
+
+    def test_padrao_que_a_doc_recusa_reprova(self):
+        escrever(self.base, "skills/x/SKILL.md",
+                 u"A CLI pede `gpt-7.1` e `priority`, que esse CLI nao aceita." + chr(10))
+        escrever(self.base, "skills/x/scripts/roda.py",
+                 u'MODELO = os.environ.get("CODEX_MODELO", "gpt-7.1")' + chr(10))
+        self.so_uma(check_kit.conf_modelo_recusado, u"gpt-7.1")
+
+    def test_exemplo_de_uso_com_modelo_recusado_tambem_reprova(self):
+        u"""Nao e so o padrao: um exemplo que manda passar o modelo recusado ensina o erro."""
+        escrever(self.base, "skills/x/SKILL.md",
+                 u"o `config.toml` pede `gpt-7.1`, que esse CLI nao aceita." + chr(10))
+        escrever(self.base, "skills/x/LEIA.md", u"rode: roda.py --modelo gpt-7.1" + chr(10))
+        self.so_uma(check_kit.conf_modelo_recusado, u"gpt-7.1")
+
+    def test_modelo_que_a_doc_nao_recusa_passa(self):
+        u"""O avesso: sem isto a conferencia poderia estar reprovando todo modelo."""
+        escrever(self.base, "skills/x/SKILL.md",
+                 u"A CLI pede `gpt-7.1`, que esse CLI nao aceita; use `gpt-7.0`." + chr(10))
+        escrever(self.base, "skills/x/scripts/roda.py",
+                 u'MODELO = os.environ.get("CODEX_MODELO", "gpt-7.0")' + chr(10))
+        self.assertEqual([], self.falhas(check_kit.conf_modelo_recusado))
+
+    def test_doc_fala_de_recusa_mas_colheita_acha_zero_reprova(self):
+        u"""O piso, pela quarta vez nesta historia: a frase de recusa existe, e a colheita nao achou
+        nome nenhum. Isso nao acontece numa arvore sadia -- o reconhecimento quebrou, e uma
+        conferencia que nao acha o que procura tem de REPROVAR."""
+        escrever(self.base, "skills/x/SKILL.md",
+                 u"o servidor nao aceita esse formato de anexo." + chr(10))
+        self.so_uma(check_kit.conf_modelo_recusado, u"achou ZERO nome")
+
+    def test_kit_sem_frase_de_recusa_nao_dispara_o_piso(self):
+        escrever(self.base, "skills/x/SKILL.md", u"skill qualquer" + chr(10))
+        f = self.falhas(check_kit.conf_modelo_recusado)
+        self.assertEqual([], [x for x in f if u"ZERO nome" in x], f)
+
+
 if __name__ == "__main__":
     unittest.main()

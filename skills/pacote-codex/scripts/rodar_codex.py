@@ -11,9 +11,12 @@ Uso:
     python rodar_codex.py "<pasta>" --so B4-02 B5-01             só as peças cujo .txt começa com esses prefixos
     python rodar_codex.py "<pasta>" --conferir                   conferência em lote das peças já geradas + regera as reprovadas
     python rodar_codex.py "<pasta>" --com-conferencia            modo antigo: confere cada peça logo depois de gerar
-    python rodar_codex.py "<pasta>" --modelo gpt-5.6-sol --raciocinio xhigh
+    python rodar_codex.py "<pasta>" --modelo gpt-5.5 --raciocinio xhigh
 
-Padrões (variáveis de ambiente): CODEX_MODELO=gpt-5.6-sol, CODEX_RACIOCINIO=xhigh (o setup do operador no app).
+Padrões (variáveis de ambiente): CODEX_MODELO=gpt-5.5, CODEX_RACIOCINIO=xhigh.
+O padrão NÃO é o `gpt-5.6-sol` do `config.toml` do app: a CLI alpha 0.130 não aceita esse modelo
+nem o `service_tier="priority"`, e está escrito no SKILL.md desta skill. Rodar sem bandeira tem
+de dar o modelo que a CLI aceita -- quem quiser outro passa `--modelo` ou `CODEX_MODELO`.
 Medido em 17/09/2026: ~1 min 20 s por imagem em qualquer modelo/raciocínio; conferir peça a peça dobrava o tempo.
 """
 import io, os, shutil, subprocess, sys, time
@@ -22,7 +25,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 CODEX = os.path.join(os.environ.get("LOCALAPPDATA", ""), "OpenAI", "Codex", "bin", "codex.exe")
 if not os.path.exists(CODEX):
     CODEX = shutil.which("codex") or CODEX   # Linux/servidor: a CLI do Codex (npm i -g @openai/codex) no PATH
-MODELO = os.environ.get("CODEX_MODELO", "gpt-5.6-sol")
+MODELO = os.environ.get("CODEX_MODELO", "gpt-5.5")
 RACIOCINIO = os.environ.get("CODEX_RACIOCINIO", "xhigh")
 
 MODO_TOOL = (u"\n\nMODO DE EXECUÇÃO NESTA SESSÃO (prevalece sobre qualquer menção a API acima): NÃO existe OPENAI_API_KEY nesta "
