@@ -712,10 +712,11 @@ de ninguém, resolve em tempo de execução. Então o passo a passo é:
    passo não vale mais. Reclamar com quem te passou o kit é mais barato que descompactar algo
    com outra forma.
    - No **contrato 1**, `instala_em` é um caminho pronto (`~/.claude/skills`, `~`).
-   - No **contrato 2**, `instala_em` pode ser o NOME de uma variável de ambiente. Vindo vazia,
-     vale `instala_em_padrao`, que nesse caso é obrigatório e nunca pode ser vazio, `/` nem a
-     pasta corrente. Em shell: `"${OFERTAS_DIR:-$HOME/ofertas}"` — e `~/ofertas` é exatamente o
-     padrão do `motor/config.py`, então os dois concordam.
+   - No **contrato 2**, `instala_em` pode ser o NOME de uma variável de ambiente (hoje:
+     `"$OFERTAS_DIR"`). A resolução tem quatro degraus, e o quarto é **abortar** — ambiente,
+     `agentes.env`, `instala_em_padrao`, e falhar se o resultado for vazio, `/`, `.`, relativo ou
+     terminar em `/`. O bloco pronto está no aviso do acervo de mockups, logo abaixo do passo 6;
+     não improvise com `"${OFERTAS_DIR:-$HOME/ofertas}"`, que ignora o `agentes.env`.
 3. Para cada pacote que você quer, monte a URL a partir do **próprio `index.json`**, nunca de um
    endereço escrito à mão. A regra tem dois casos, e o segundo é o de hoje:
    - **`base_url` preenchido** (começa com `http`): a URL é `base_url + "/" + arquivo`.
@@ -735,24 +736,53 @@ de ninguém, resolve em tempo de execução. Então o passo a passo é:
    kit, e `unzip` segue link. Depois confirme que `<instala_em>/<raiz_no_zip>` existe.
 6. Um pacote com `requer` preenchido pede o outro primeiro.
 
-> **O acervo de mockups tem de acabar em `$OFERTAS_DIR/ARSENAL - Mockups/`**, e não em `~`.
-> O índice entrega em `~/arsenal-mockups`, mas é em `$OFERTAS_DIR/ARSENAL - Mockups/` que os
-> quatro fluxos de mockup e o `agente.py` procuram, e esse nome é **fixo**. Depois de
-> descompactar, mova:
+> **O acervo de mockups acaba em `$OFERTAS_DIR/ARSENAL - Mockups/`, e o índice já leva ele para
+> lá** — é onde os quatro fluxos de mockup e o `agente.py` procuram, e esse nome é **fixo**. Nada
+> de mover depois: o pacote traz `instala_em: "$OFERTAS_DIR"` e `raiz_no_zip: "ARSENAL - Mockups"`,
+> então descompactar no destino resolvido já põe a pasta com o nome certo.
+>
+> O que você tem de fazer é **resolver `$OFERTAS_DIR`**, porque ele **não está exportado no seu
+> shell**: mora no `agentes.env`, que o motor LÊ. `"${OFERTAS_DIR:-$HOME/ofertas}"` sozinho não
+> serve — se você trocou o `OFERTAS_DIR` no `agentes.env`, essa forma ignora a troca em silêncio e
+> o acervo vai para `~/ofertas` enquanto o motor olha outro lugar. A ordem é a do item 4b do
+> contrato, e é a mesma do `motor/config.py` (ambiente vence arquivo, porque ele usa `setdefault`):
 >
 > ```bash
-> # `$OFERTAS_DIR` NÃO existe no seu shell: ele mora no `agentes.env`, que o motor LÊ --
-> # não é exportado. Sem esta linha a variável expande para vazio e o `mv` leva o acervo
-> # para `/ARSENAL - Mockups`, na raiz do disco.
-> set -a; . /home/agentes/agentes.env; set +a
-> mv "$HOME/arsenal-mockups" "$OFERTAS_DIR/ARSENAL - Mockups"
-> ls -d "$OFERTAS_DIR/ARSENAL - Mockups"   # tem de existir; vazio aqui = variável não carregada
+> # 1) o ambiente, se por acaso estiver exportado
+> destino="${OFERTAS_DIR:-}"
+>
+> # 2) senão, o `agentes.env` -- nos MESMOS tres lugares que o `carregar_env()` olha, na mesma ordem
+> if [ -z "$destino" ]; then
+>   for env in "${AGENTES_ENV:-}" "$HOME/kit-lowticket/agentes.env" "$HOME/agentes.env"; do
+>     [ -n "$env" ] && [ -f "$env" ] || continue
+>     destino=$(sed -n 's/^[[:space:]]*OFERTAS_DIR[[:space:]]*=[[:space:]]*//p' "$env" | tail -1 | tr -d '"'"'"'')
+>     [ -n "$destino" ] && break
+>   done
+> fi
+>
+> # 3) senão, o `instala_em_padrao` do índice -- que é `~/ofertas`, o mesmo padrão do motor
+> destino="${destino:-$HOME/ofertas}"
+> destino="${destino/#\~/$HOME}"   # `~` nao expande entre aspas, nem vindo de arquivo
+>
+> # 4) ABORTAR, em vez de descompactar no lugar errado
+> case "$destino" in
+>   ""|"/"|"."|*/) echo "OFERTAS_DIR invalido: '$destino'" >&2; exit 1 ;;
+>   /*)            : ;;
+>   *)             echo "OFERTAS_DIR relativo: '$destino'" >&2; exit 1 ;;
+> esac
+>
+> echo "acervo vai para: $destino/ARSENAL - Mockups"
 > ```
+>
+> O aborto é o ponto todo deste bloco. Variável vazia com `unzip -d "$destino"` descompacta **na
+> pasta corrente**; com `mv` ela levava o acervo para `/ARSENAL - Mockups`, na raiz do disco. Falhar
+> em voz alta custa uma mensagem; acertar o lugar errado custa a instalação.
 
 Os três pacotes de hoje, para você saber o que esperar (a conta vem do `index.json`, não daqui):
 `paginas-de-vendas` (~24 MB, vai para `~/.claude/skills`), `motor-arsenal-mockups` (~27 KB, vai para
-`~/.claude/skills` e vira `arsenal-de-mockups`) e `acervo-mockups` (vai para `~` e vira
-`arsenal-mockups`, exigindo o motor antes). Cofre de estilos e apps **não** estão no site.
+`~/.claude/skills` e vira `arsenal-de-mockups`) e `acervo-mockups` (~12 MB, vai para o
+`$OFERTAS_DIR` que você resolveu acima e vira `ARSENAL - Mockups`, exigindo o motor antes).
+Cofre de estilos e apps **não** estão no site.
 
 > **Duas pegadinhas que custam uma instalação cada.**
 >
